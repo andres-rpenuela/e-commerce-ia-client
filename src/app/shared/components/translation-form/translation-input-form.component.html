@@ -1,115 +1,205 @@
+
+<!-- ====================================================== -->
+<!-- TRANSLATION FORM                                       -->
+<!-- ====================================================== -->
+
 <section class="space-y-5">
 
-  <!-- Component header -->
-  <header>
-    <h2 class="text-lg font-semibold">
-      {{ 'common.title.translations' | translate }}
-    </h2>
-  </header>
+  <!-- Header -->
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-  <!-- Add translation button -->
-  @if (
-    languageService.languagesLoaded() &&
-    languageService.languages().length > 0
-    ) {
-    <div class="flex items-center justify-between">
+    <div class="flex items-center gap-3">
 
+      <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+        <i [class]="ICON_SOLID.LANGUAGE + 'text-lg'"></i>
+      </div>
+
+      <div class="min-w-0">
+        <h2 class="text-lg font-semibold text-heading">
+          {{ 'common.title.translations' | translate }}
+        </h2>
+
+        <p class="mt-1 text-xs text-muted">
+          Gestiona las traducciones disponibles.
+        </p>
+      </div>
+
+    </div>
+
+    @if (
+      languageService.languagesLoaded() &&
+      languageService.languages().length > 0
+      ) {
       <shared-button
         type="button"
         label="btn.label.translation.add"
         tooltip="btn.label.translation.add"
         [svg]="icons.insertRowArrow"
-        icon="fa-solid fa-plus"
+        [icon]="ICON_SOLID.PLUS"
         variant="ghost"
         [disabled]="disabled()"
         (clicked)="addTranslation()">
       </shared-button>
+    }
 
-    </div>
-  }
+  </header>
 
   <!-- Translations list -->
   @defer (
     when languageService.languagesLoaded() &&
     languageService.languages().length > 0
     ) {
+
     @if (translations().length > 0) {
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
 
-          <thead>
-          <tr class="border-b border-default text-muted">
-            <th class="px-4 py-3">{{ 'common.title.language' | translate }}</th>
-            <th class="px-4 py-3">{{ 'common.title.translations' | translate }}</th>
-            <th class="px-4 py-3 text-right">{{ 'common.title.actions' | translate }}</th>
-          </tr>
-          </thead>
+      <div class="overflow-hidden rounded-xl border border-default bg-neutral-primary">
 
-          <tbody>
-            @for (
-                translation of translations();
-              track translation.localeId
-              ) {
-              <tr class="border-b border-default">
+        <div class="overflow-x-auto">
 
-                <td class="px-4 py-3 font-medium">
-                  {{ getLanguageName(translation.localeId) }}
-                </td>
+          <table class="w-full min-w-[520px] text-left text-sm">
 
-                <td class="px-4 py-3">
-                  <div class="space-y-2">
-                    @for (
-                        field of translation.fields;
-                      track field.field
-                      ) {
-                      <div>
-                        <span class="font-medium">
-                          {{ FIELDS[field.field] | translate }}:
-                        </span>
-                        {{ field.value }}
-                      </div>
-                    }
-                  </div>
-                </td>
+            <thead class="bg-neutral-secondary">
 
-                <td class="px-4 py-3 text-right">
+            <tr class="border-b border-default text-xs font-semibold uppercase tracking-wide text-muted">
 
-                  <shared-button
-                    type="button"
-                    tooltip="btn.label.translation.remove"
-                    variant="ghost"
-                    icon="fa-solid fa-trash"
-                    [disabled]="disabled()"
-                    (clicked)="removeTranslation(translation.localeId)">
-                  </shared-button>
+              <th class="px-5 py-4">
+                {{ 'common.title.language' | translate }}
+              </th>
 
-                  <shared-button
-                    type="button"
-                    tooltip="btn.label.translation.edit"
-                    tooltipPlacement="top"
-                    variant="ghost"
-                    icon="fa-solid fa-pen"
-                    [disabled]="disabled()"
-                    (clicked)="editTranslation(translation)">
-                  </shared-button>
+              <th class="px-5 py-4">
+                {{ 'common.title.translations' | translate }}
+              </th>
 
-                </td>
+              <th class="px-5 py-4 text-right">
+                {{ 'common.title.actions' | translate }}
+              </th>
 
-              </tr>
-            }
-          </tbody>
+            </tr>
 
-        </table>
+            </thead>
+
+            <tbody class="divide-y divide-default">
+
+              @for (
+                  translation of translations();
+                  track translation.localeId + '-' + $index
+                ) {
+
+                <tr class="transition-colors hover:bg-neutral-secondary/70">
+
+                  <!-- Language -->
+                  <td class="px-5 py-4 align-top">
+
+                    <div class="flex items-center gap-2">
+
+                      <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                        <i [class]="ICON_SOLID.GLOBE + 'text-xs'"></i>
+                      </span>
+
+                      <span class="font-semibold text-heading">
+                        {{ getLanguageName(translation.localeId) }}
+                      </span>
+
+                    </div>
+
+                  </td>
+
+                  <!-- Translation fields -->
+                  <td class="px-5 py-4 align-top">
+
+                    <div class="space-y-3">
+
+                      @for (
+                          field of translation.fields;
+                        track field.field
+                        ) {
+
+                        <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2">
+
+                          <span class="shrink-0 text-xs font-semibold text-body">
+                            {{ FIELDS[field.field] | translate }}:
+                          </span>
+
+                          <span class="min-w-0 break-words text-sm text-heading">
+                            {{ field.value }}
+                          </span>
+
+                        </div>
+
+                      }
+
+                    </div>
+
+                  </td>
+
+                  <!-- Actions -->
+                  <td class="px-5 py-4 align-top">
+
+                    <div class="flex justify-end gap-1">
+
+                      <shared-button
+                        type="button"
+                        tooltip="btn.label.translation.edit"
+                        tooltipPlacement="top"
+                        variant="ghost"
+                        [icon]="ICON_SOLID.PENCIL"
+                        [disabled]="disabled()"
+                        (clicked)="editTranslation(translation)">
+                      </shared-button>
+
+                      <shared-button
+                        type="button"
+                        tooltip="btn.label.translation.remove"
+                        tooltipPlacement="top"
+                        variant="ghost"
+                        [icon]="ICON_SOLID.TRASH"
+                        [disabled]="disabled()"
+                        (clicked)="removeTranslation(translation.localeId)">
+                      </shared-button>
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
       </div>
+
     } @else {
-      <p class="py-6 text-center text-muted">
-        {{ 'label.translation.empty' | translate }}
-      </p>
+
+      <!-- Empty state -->
+      <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-default bg-neutral-secondary/50 px-5 py-10 text-center">
+
+        <div class="mb-4 flex size-14 items-center justify-center rounded-2xl bg-neutral-tertiary text-muted">
+          <i [class]="ICON_SOLID.LANGUAGE + 'text-2xl'"></i>
+        </div>
+
+        <h3 class="text-sm font-semibold text-heading">
+          {{ 'label.translation.empty' | translate }}
+        </h3>
+
+        <p class="mt-2 max-w-sm text-xs leading-relaxed text-muted">
+          Todavía no hay traducciones disponibles.
+        </p>
+
+      </div>
+
     }
+
   } @placeholder {
-    <div class="flex items-center justify-center">
+
+    <div class="flex min-h-32 items-center justify-center rounded-xl border border-default bg-neutral-secondary/50">
       <shared-spinner label="spinner.label.loading.language" />
     </div>
+
   }
 
 </section>
@@ -117,276 +207,295 @@
 <!-- Shared icons -->
 <shared-icons #icons />
 
-
-<!-- ################################################## -->
-<!-- Translation modal -->
-<!-- ################################################## -->
+<!-- ====================================================== -->
+<!-- TRANSLATION MODAL                                      -->
+<!-- ====================================================== -->
 
 <shared-modal
   #translationModal
   id="translation-modal"
   [title]="modalTitle()">
 
-  <ng-container
-    *ngTemplateOutlet="fieldTranslationForm">
-  </ng-container>
+  <ng-container *ngTemplateOutlet="fieldTranslationForm" />
 
 </shared-modal>
 
+<!-- ====================================================== -->
+<!-- TRANSLATION MODAL FORM                                 -->
+<!-- ====================================================== -->
 
 <ng-template #fieldTranslationForm>
 
   <form
-    class="translation-modal-form"
+    class="space-y-6"
     [formGroup]="translationForm"
     (ngSubmit)="saveTranslation()">
 
     <!-- Language selection -->
-    <div class="translation-language-section">
-      <shared-label-form
-        title="common.title.language"
-        [labelClass]="'modal-label'"
-        [required]="translationForm.controls.localeId.hasValidator(Validators.required)">
-      </shared-label-form>
+    <section class="space-y-3">
 
-      <select
-        id="language"
-        formControlName="localeId"
-        class="modal-select">
+      <div class="flex items-center gap-2">
 
-        <option [ngValue]="null" disabled>
-          {{  'select.option.label.language' | translate }}
-        </option>
+        <div class="flex size-8 items-center justify-center rounded-lg bg-brand/10 text-brand">
+          <i [class]="ICON_SOLID.GLOBE + 'text-sm'"></i>
+        </div>
 
-        @for (
-            language of languageService.languages();
-          track language.id
-          ) {
-          <option [ngValue]="language.id">
-            {{ 'common.title.'+language.code | translate }}
-          </option>
-        }
+        <h3 class="text-sm font-semibold text-heading">
+          {{ 'common.title.language' | translate }}
+        </h3>
 
-      </select>
-
-      @if (localeIdControl.touched && localeIdControl.invalid) {
-        @if (localeIdControl.hasError('duplicate')) {
-          <p class="form-error ">
-            {{ 'error.label.translation.duplicate' | translate }} <!--Ya hay una traducción para ese idioma.-->
-          </p>
-        } @else {
-          <p class="form-error ">
-            {{ 'error.label.translation.required' | translate }} <!--Selecciona un idioma.-->
-          </p>
-        }
-      }
-
-    </div>
-
-
-    <!-- Fields section header -->
-    <div class="translation-fields-header">
-
-      <div>
-        <h4 class="text-sm font-semibold text-heading">
-          {{ 'common.title.translation.fields' | translate }} <!-- Campos de traducción -->
-        </h4>
-
-        <p class="text-xs text-muted">
-          {{ 'common.title.translation.management-fields' | translate  }}<!-- Gestiona los campos de esta traducción.-->
-        </p>
       </div>
 
-      <shared-button
-        type="button"
-        label="btn.translation.add-field"
-        tooltip="btn.translation.add-field"
-        icon="fa-solid fa-plus"
-        variant="ghost"
-        size="sm"
-        [disabled]="disabled() || fields.length >= fieldOptions.length"
-        (clicked)="addField()">
-      </shared-button>
+      <div class="rounded-xl border border-default bg-neutral-secondary/50 p-4">
 
-    </div>
+        <shared-label-form
+          title="common.title.language"
+          [required]="translationForm.controls.localeId.hasValidator(Validators.required)">
 
+          <select
+            id="language"
+            formControlName="localeId"
+            class="select select-bordered w-full border-default bg-neutral-primary text-heading focus:border-brand focus:outline-brand">
 
-    <!-- Scrollable fields area -->
-    <div class="translation-fields-scroll">
+            <option [ngValue]="null" disabled>
+              {{ 'select.option.label.language' | translate }}
+            </option>
 
+            @for (
+                language of languageService.languages();
+              track language.id
+              ) {
+              <option [ngValue]="language.id">
+                {{ 'common.title.' + language.code | translate }}
+              </option>
+            }
+
+          </select>
+
+        </shared-label-form>
+
+        @if (localeIdControl.touched && localeIdControl.invalid) {
+
+          @if (localeIdControl.hasError('duplicate')) {
+
+            <p class="mt-2 flex items-center gap-2 text-xs font-medium text-danger">
+              <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION"></i>
+              {{ 'error.label.translation.duplicate' | translate }}
+            </p>
+
+          } @else {
+
+            <p class="mt-2 flex items-center gap-2 text-xs font-medium text-danger">
+              <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION"></i>
+              {{ 'error.label.translation.required' | translate }}
+            </p>
+
+          }
+
+        }
+
+      </div>
+
+    </section>
+
+    <!-- Translation fields header -->
+    <section class="space-y-4">
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+        <div class="flex items-center gap-3">
+
+          <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+            <i [class]="ICON_SOLID.LIST_CHECK + 'text-sm'"></i>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-semibold text-heading">
+              {{ 'common.title.translation.fields' | translate }}
+            </h3>
+
+            <p class="mt-1 text-xs text-muted">
+              {{ 'common.title.translation.management-fields' | translate }}
+            </p>
+          </div>
+
+        </div>
+
+        <shared-button
+          type="button"
+          label="btn.translation.add-field"
+          tooltip="btn.translation.add-field"
+          [icon]="ICON_SOLID.PLUS"
+          variant="ghost"
+          size="sm"
+          [disabled]="disabled() || fields.length >= fieldOptions.length"
+          (clicked)="addField()">
+        </shared-button>
+
+      </div>
+
+      <!-- Fields list -->
       <div
         formArrayName="fields"
-        class="translation-fields-grid">
+        class="grid w-full
+         grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]
+         items-start gap-4"
+      >
 
         @for (
             fieldGroup of fields.controls;
           track $index
           ) {
+
           <div
             [formGroupName]="$index"
-            class="translation-field-card">
+            class="min-w-0 w-full overflow-hidden rounded-xl border border-defaultnbg-neutral-secondary/50"
+          >
 
-            <!-- Field card header -->
-            <!--            <div class="translation-field-header">-->
+            <!-- Field header -->
+            <div class="flex items-center justify-between gap-3 border-b border-default px-4 py-3">
 
-            <!--              <div class="flex min-w-0 items-center gap-2">-->
+              <div class="flex min-w-0 flex-wrap items-center gap-2">
 
-            <!--                <span class="translation-field-index">-->
-            <!--                  {{ $index + 1 }}-->
-            <!--                </span>-->
-
-            <!--                <span class="truncate text-sm font-semibold text-heading">-->
-            <!--                  {{ FIELDS[fieldGroup.controls.field.value!] | translate }}-->
-            <!--                </span>-->
-
-            <!--                @if (fieldGroup.controls.field.value === 'NAME') {-->
-            <!--                  <span class="translation-required-badge">-->
-            <!--                    &lt;!&ndash; Obligatorio &ndash;&gt;-->
-            <!--                    {{ 'common.title.required' | translate }}-->
-            <!--                  </span>-->
-            <!--                }-->
-
-            <!--              </div>-->
-
-            <!--              @if (fieldGroup.controls.field.value !== 'NAME') {-->
-            <!--                <shared-button-->
-            <!--                  type="button"-->
-            <!--                  tooltip="btn.label.translation.removed"-->
-            <!--                  icon="fa-solid fa-trash"-->
-            <!--                  variant="ghost"-->
-            <!--                  size="sm"-->
-            <!--                  [disabled]="disabled()"-->
-            <!--                  (clicked)="removeField($index)">-->
-            <!--                </shared-button>-->
-            <!--              }-->
-
-            <!--            </div>-->
-            <!-- Field card header -->
-            <div class="translation-field-header">
-
-              <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-
-                <span class="translation-field-index">
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-xs font-bold text-brand">
                   {{ $index + 1 }}
                 </span>
 
-                            <span class="text-sm font-semibold text-heading">
+                <span class="text-sm font-semibold text-heading">
                   {{ FIELDS[fieldGroup.controls.field.value!] | translate }}
                 </span>
 
                 @if (fieldGroup.controls.field.value === 'NAME') {
-                  <span class="translation-required-badge">
-                      {{ 'common.title.required' | translate }}
-                    </span>
+
+                  <span class="rounded-full border border-danger/20 bg-danger/10 px-2 py-0.5 text-[10px] font-semibold text-danger">
+                    {{ 'common.title.required' | translate }}
+                  </span>
+
                 }
 
               </div>
 
               @if (fieldGroup.controls.field.value !== 'NAME') {
+
                 <shared-button
                   type="button"
                   tooltip="btn.label.translation.removed"
-                  icon="fa-solid fa-trash"
+                  [icon]="ICON_SOLID.TRASH"
                   variant="ghost"
                   size="sm"
                   [disabled]="disabled()"
                   (clicked)="removeField($index)">
                 </shared-button>
+
               }
 
             </div>
 
-            <!-- Field selection -->
-            <div>
+            <!-- Field content -->
+            <div class="space-y-4 p-4">
 
-              <label class="modal-label">
-                <!-- Campo de traducción-->
-                {{ 'common.title.translation.field' | translate }}
-              </label>
+              <!-- Field selection -->
+              <div>
 
-              <select
-                formControlName="field"
-                class="modal-select">
+                <label class="mb-2 block text-xs font-semibold text-body">
+                  {{ 'common.title.translation.field' | translate }}
+                </label>
 
-                @for (
-                    field of fieldOptions;
-                  track field[0]
+                <select
+                  formControlName="field"
+                  class="select select-bordered w-full border-default bg-neutral-primary text-heading focus:border-brand focus:outline-brand">
+
+                  @for (
+                      field of fieldOptions;
+                    track field[0]
+                    ) {
+                    <option [ngValue]="field[0]">
+                      {{ field[1] | translate }}
+                    </option>
+                  }
+
+                </select>
+
+              </div>
+
+              <!-- Translation value -->
+              <div>
+
+                <shared-label-form
+                  [labelFor]="'translation-' + $index"
+                  title="common.title.translation"
+                  [required]="true">
+                </shared-label-form>
+
+                <textarea
+                  [id]="'translation-' + $index"
+                  formControlName="value"
+                  class="textarea textarea-bordered mt-2 min-h-24 w-full resize-y border-default bg-neutral-primary text-heading placeholder:text-muted focus:border-brand focus:outline-brand"
+                  rows="3"
+                  placeholder="Introduce la traducción">
+                </textarea>
+
+                @if (
+                  getFieldValueControl($index).touched &&
+                  getFieldValueControl($index).invalid
                   ) {
-                  <option [ngValue]="field[0]">
-                    {{ field[1] | translate }}
-                  </option>
+
+                  <p class="mt-2 flex items-center gap-2 text-xs font-medium text-danger">
+                    <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION"></i>
+                    Este campo es obligatorio.
+                  </p>
+
                 }
 
-              </select>
+              </div>
 
             </div>
-
-
-            <!-- Translation value -->
-            <div>
-
-              <shared-label-form
-                [labelFor]="'translation-' + $index"
-                labelClass="modal-label"
-                title="common.title.translation"
-                [required]="true">
-              </shared-label-form>
-
-              <textarea
-                [id]="'translation-' + $index"
-                formControlName="value"
-                class="modal-select translation-field-textarea"
-                rows="3"
-                placeholder="Introduce la traducción">
-              </textarea>
-              <!-- arg de textarea, debug::       (input)="debugTextarea($event, $index)"> -->
-
-
-              @if (
-                getFieldValueControl($index).touched &&
-                getFieldValueControl($index).invalid
-                ) {
-                <p class="form-error ">
-                  Este campo es obligatorio.
-                </p>
-              }
-
-            </div>
-            <!-- debug -->
-            <!--            <p class="text-xs text-muted">-->
-            <!--              Valor del control: {{ getFieldValueControl($index).value | json }}-->
-            <!--            </p>-->
 
           </div>
+
         }
 
       </div>
 
-    </div>
-
+    </section>
 
     <!-- Form validation -->
     @if (
       translationForm.hasError('requiredNameField') &&
       translationForm.touched
       ) {
-      <p class="text-sm text-danger">
-        El campo NAME es obligatorio.
-      </p>
+
+      <div class="flex items-start gap-2 rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">
+        <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION +'mt-0.5'"></i>
+        <span>El campo NAME es obligatorio.</span>
+      </div>
+
     }
 
     @if (
       translationForm.hasError('duplicateTranslationFields') &&
       translationForm.touched
       ) {
-      <p class="text-sm text-danger">
-        No puedes añadir campos de traducción duplicados.
-      </p>
+
+      <div class="flex items-start gap-2 rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">
+        <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION +'mt-0.5'"></i>
+        <span>No puedes añadir campos de traducción duplicados.</span>
+      </div>
+
     }
 
+    @if (
+      translationForm.hasError('requiredAnotherField') &&
+      translationForm.touched
+      ) {
+      <div class="flex items-start gap-2 rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">
+        <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION +'mt-0.5'"></i>
+        <span>Debes añadir al menos un campo adicional a NAME.</span>
+      </div>
+    }
 
     <!-- Modal actions -->
-    <div class="modal-footer translation-modal-footer">
+    <footer class="flex flex-col-reverse gap-3 border-t border-default pt-5 sm:flex-row sm:justify-end">
 
       <shared-button
         type="button"
@@ -405,69 +514,8 @@
         [disabled]="translationForm.invalid || disabled()">
       </shared-button>
 
-    </div>
+    </footer>
 
   </form>
-
-  <!-- debug -->
-  <!-- Form debug -->
-  <!--  <pre class="overflow-x-auto whitespace-pre-wrap text-xs">{{ getFormDebug() | json }}</pre>-->
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 </ng-template>

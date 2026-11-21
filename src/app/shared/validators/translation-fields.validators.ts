@@ -1,5 +1,6 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { FIELD } from '@shared/types/translation-field.type';
+import { AbstractControl, FormArray, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { FIELD, FIELD_KEYS } from '@shared/types/translation-field.type';
+import { TranslationInput } from '@shared/models/translation-input.model';
 
 export function requiredNameFieldValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -41,5 +42,33 @@ export function uniqueTranslationFieldsValidator(): ValidatorFn {
     return hasDuplicates
       ? { duplicateTranslationFields: true }
       : null;
+  };
+}
+
+
+export function requiredNameAndAnotherFieldValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const fields = control.get('fields') as FormArray;
+
+    if (!fields) {
+      return null;
+    }
+
+    const fieldNames = fields.controls.map(
+      field => field.get('field')?.value
+    );
+
+    const hasName = fieldNames.includes('NAME');
+    const hasAnotherField = fieldNames.some(field => field !== 'NAME');
+
+    if (!hasName) {
+      return { requiredNameField: true };
+    }
+
+    if (!hasAnotherField) {
+      return { requiredAnotherField: true };
+    }
+
+    return null;
   };
 }

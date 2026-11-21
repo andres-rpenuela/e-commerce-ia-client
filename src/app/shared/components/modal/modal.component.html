@@ -3,35 +3,88 @@
   [id]="id()"
   tabindex="-1"
   aria-hidden="true"
-  class="fixed inset-0 z-50 hidden h-full w-full
+  class="fixed inset-0 z-50 hidden
+         h-dvh w-full
          items-center justify-center
          overflow-y-auto overflow-x-hidden
-         bg-black/50 p-4 backdrop-blur-sm">
+         bg-black/50 p-2
+         backdrop-blur-sm
+         sm:p-4"
+>
 
-  <div class="relative w-full max-w-lg">
+  <!-- Modal container -->
+  <div
+    class="relative flex
+           w-full
+           max-w-xl
+           max-h-[calc(100dvh-1rem)]
+           flex-col
+           sm:max-h-[calc(100dvh-2rem)]"
+  >
 
-    <div class="modal-content">
+    <!-- Modal content -->
+    <div
+      class="flex min-h-0 flex-col
+             overflow-hidden
+             rounded-xl
+             border border-default
+             bg-neutral-primary
+             shadow-2xl"
+    >
 
       <!-- Header -->
-      <div class="modal-header">
-        <h3 class="modal-title">
+      <div
+        class="flex shrink-0 items-center justify-between gap-3
+               border-b border-default
+               bg-neutral-secondary
+               px-4 py-3
+               sm:px-6 sm:py-4"
+      >
+        <h3
+          class="min-w-0 truncate
+                 text-base font-semibold
+                 text-heading
+                 sm:text-lg"
+        >
           {{ title() }}
         </h3>
 
         <button
           type="button"
-          class="modal-close"
+          class="flex size-9 shrink-0
+                 items-center justify-center
+                 rounded-lg
+                 text-muted
+                 transition-all duration-200
+                 hover:bg-neutral-tertiary
+                 hover:text-heading
+                 focus-visible:outline
+                 focus-visible:outline-2
+                 focus-visible:outline-offset-2
+                 focus-visible:outline-brand"
           aria-label="Cerrar"
-          (click)="close()">
-
-          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          (click)="close()"
+        >
+          <i
+            [class]="ICON_SOLID.XMARK + 'text-lg'"
+            aria-hidden="true"
+          ></i>
         </button>
       </div>
 
+
       <!-- Dynamic content -->
-      <div class="modal-body">
+      <div
+        class="min-h-0 flex-1
+         overflow-x-hidden overflow-y-auto
+         overscroll-contain
+         bg-neutral-primary
+         px-4 py-4
+         sm:px-6 sm:py-5"
+      >
         <ng-content />
       </div>
+
 
     </div>
   </div>

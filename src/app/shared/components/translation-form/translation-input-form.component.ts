@@ -20,7 +20,7 @@ import {
 
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { TranslationInput } from '../../models/translation-input.model';
+import { FlatTranslationInput, TranslationInput } from '../../models/translation-input.model';
 
 import { LanguageService } from '@shared/servicies/language/language.service';
 import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
@@ -36,13 +36,17 @@ import {
 } from '@shared/components/translation-form/model/translation-input-form.model';
 
 import {
+  requiredNameAndAnotherFieldValidator,
   requiredNameFieldValidator,
-  uniqueTranslationFieldsValidator,
+  uniqueTranslationFieldsValidator
 } from '@shared/validators/translation-fields.validators';
 
-import { FORM_MODE, FormMode } from '@shared/types/form.typ';
 import { JsonPipe, NgTemplateOutlet } from '@angular/common';
 import { LabelFormComponent } from '@shared/components/label-form/label-form.component';
+import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
+import { FormMode } from '@shared/types/form-mode.type';
+import { IconSolid } from '@shared/types/icon-font-awesome.type';
+
 
 @Component({
   selector: 'shared-translation-form',
@@ -74,7 +78,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
   });
 
   // State
-  protected readonly formMode = signal<FormMode>(FORM_MODE.CREATE);
+  protected readonly formMode = signal<FormMode>(FormMode.CREATE);
 
   protected readonly editingLocaleId = signal<number | null>(null);
 
@@ -85,7 +89,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
   protected readonly disabled = signal(false);
 
   protected readonly modalTitle = computed(() =>
-    this.formMode() === FORM_MODE.CREATE
+    this.formMode() === FormMode.CREATE
       ? 'form.title.translation.new'
       : 'form.title.translation.update',
   );
@@ -113,12 +117,20 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
   // Form
   protected readonly translationForm: TranslationInputForm = this.fb.group(
     {
-      localeId: [null as number | null, [Validators.required, this.uniqueLocaleValidator]],
-      fields: this.fb.array([this.createFieldGroup('NAME')]),
+      localeId: [
+        null as number | null,
+        [Validators.required, this.uniqueLocaleValidator]
+      ],
+      fields: this.fb.array([
+        this.createFieldGroup('NAME')
+      ])
     },
     {
-      validators: [requiredNameFieldValidator(), uniqueTranslationFieldsValidator()],
-    },
+      validators: [
+        requiredNameAndAnotherFieldValidator(),
+        uniqueTranslationFieldsValidator()
+      ]
+    }
   ) as TranslationInputForm;
 
   @ViewChild('translationModal')
@@ -143,9 +155,50 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
     this._onTouched = fn;
   }
 
-  writeValue(value: TranslationInput[] | null): void {
-    this.translations.set(value ?? []);
+  // writeValue(value: TranslationInput[] | null): void {
+  //   this.translations.set(value ?? []);
+  //
+  //   this.localeIdControl.updateValueAndValidity();
+  //   this.translationForm.updateValueAndValidity();
+  // }
+  writeValue(
+    value: TranslationInput[] | FlatTranslationInput[] | null
+  ): void {
+    if (!value) {
+      this.translations.set([]);
+      return;
+    }
+
+    // Detectar si las traducciones llegan en formato plano.
+    if (value.length > 0 && !('fields' in value[0])) {
+      const grouped = new Map<number, TranslationInput>();
+
+      for (const translation of value as FlatTranslationInput[]) {
+        const current = grouped.get(translation.localeId);
+
+        if (current) {
+          current.fields.push({
+            field: translation.field,
+            value: translation.value
+          });
+        } else {
+          grouped.set(translation.localeId, {
+            localeId: translation.localeId,
+            fields: [{
+              field: translation.field,
+              value: translation.value
+            }]
+          });
+        }
+      }
+
+      this.translations.set(Array.from(grouped.values()));
+    } else {
+      this.translations.set(value as TranslationInput[]);
+    }
+
     this.localeIdControl.updateValueAndValidity();
+    this.translationForm.updateValueAndValidity();
   }
 
   setDisabledState(isDisabled: boolean): void {
@@ -177,7 +230,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
       return;
     }
 
-    this.formMode.set(FORM_MODE.CREATE);
+    this.formMode.set(FormMode.CREATE);
     this.editingLocaleId.set(null);
 
     this.resetTranslationForm();
@@ -207,7 +260,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
     };
 
     this.translations.update((current) => {
-      if (this.formMode() === FORM_MODE.CREATE) {
+      if (this.formMode() === FormMode.CREATE) {
         return [...current, newTranslation];
       }
 
@@ -241,7 +294,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
       return;
     }
 
-    this.formMode.set(FORM_MODE.EDIT);
+    this.formMode.set(FormMode.EDIT);
     this.editingLocaleId.set(translation.localeId);
 
     this.resetTranslationForm();
@@ -327,10 +380,12 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
     this._onChange(currentTranslations);
     this._onTouched();
 
-    // Revalidate the locale against the updated translations.
+    // añade la actualización de validez
     this.localeIdControl.updateValueAndValidity();
-  }
 
+    // Revalidate the locale against the updated translations.
+    this.translationForm.updateValueAndValidity();
+  }
   protected getLanguageName(localeId: number): string {
     return (
       this.languageService.languages().find((language) => language.id === localeId)?.code ?? ''
@@ -395,4 +450,5 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
   // }
   /** fin mode debug **/
   protected readonly Validators = Validators;
+  protected readonly ICON_SOLID : IconSolid  = ICON_SOLID;
 }

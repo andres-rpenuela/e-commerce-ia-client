@@ -76,12 +76,26 @@ En Tailwind CSS 4, se utiliza para cargar el framework:
 
 ```css
 @import "tailwindcss";
+@plugin "daisyui";
 
 @import "./styles/base.css";
 @import "./styles/buttons.css";
 @import "./styles/inputs.css";
 @import "./styles/forms.css";
 ```
+> _nota_: requiere `npm install daisyui@latest tailwindcss@latest @tailwindcss/postcss@latest postcss@latest --force`
+> 
+> Y en el archivo .postcssrc.json 
+> 
+> {
+>   "plugins": {
+>     "@tailwindcss/postcss": {}
+>   }
+> }
+> 
+> Requisito para tner tailwincss y daisyUI, en angular 22 por defecto solo hace falta lanzar `npm install daisyui@latest`,  si al crear el proyecto se selecciona tailwincss en css.
+
+
 
 De esta forma, Angular carga un único punto de entrada global y este incorpora el resto de hojas de estilos.
 

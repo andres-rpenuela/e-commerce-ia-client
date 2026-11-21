@@ -1,13 +1,30 @@
 import { Routes } from '@angular/router';
-import { CreatePermissionComponent } from './permissions/features/create-permission/create-permission.component';
-import { PERMISSION_ROUTES } from './permissions/permissions.routes';
+import { PERMISSION_ROUTES } from './permissions/permission.routes';
+import { TECHNICAL_ROLE_ROUTES } from './technical-roles/technical-role.route';
 
 
 export const routes: Routes = [
   ...PERMISSION_ROUTES,
+  ...TECHNICAL_ROLE_ROUTES,
   {
     path: '',
-    redirectTo: 'permissions',
+    redirectTo: 'technical-role',
     pathMatch: 'full'
+  },
+  {
+    path: 'access-denied',
+    loadComponent: () =>
+      import('./shared/pages/access-denied/access-denied.page')
+        .then(m => m.default)
+  },
+  {
+    path: 'error',
+    loadComponent: () =>
+      import('./shared/pages/error-message/error-message.page')
+        .then(m => m.default),
+    data: {
+      title: 'Error al cargar los permisos',
+      message: 'No ha sido posible recuperar la información. Inténtalo de nuevo.'
+    }
   }
 ];

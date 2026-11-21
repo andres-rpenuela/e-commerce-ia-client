@@ -1,167 +1,293 @@
 <form
   [formGroup]="permissionForm"
   (ngSubmit)="onSubmit()"
-  class="mx-auto max-w-3xl space-y-8 rounded-2xl border border-slate-200 p-6 shadow-sm sm:p-8 dark:border-slate-700"
+  class="mx-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-default bg-neutral-primary shadow-sm"
 >
-  <header class="border-b border-slate-200 pb-6 dark:border-slate-700">
-    <h1>{{ 'permission.form.create.title' | translate }}</h1>
 
-    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-      {{ 'permission.form.create.description' | translate }}
-    </p>
+  <!-- ====================================================== -->
+  <!-- HEADER                                                 -->
+  <!-- ====================================================== -->
+
+  <header class="border-b border-default bg-neutral-secondary/50 px-5 py-6 sm:px-8">
+
+    <div class="flex items-start gap-4">
+
+      <div class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+        <i [class]="ICON_SOLID.SHIELD_HALVED + 'text-xl'"></i>
+      </div>
+
+      <div class="min-w-0 flex-1">
+
+        <h1 class="text-xl font-bold tracking-tight text-heading sm:text-2xl">
+          {{ 'permission.form.create.title' | translate }}
+        </h1>
+
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-body">
+          {{ 'permission.form.create.description' | translate }}
+        </p>
+
+      </div>
+
+      <span class="hidden shrink-0 rounded-full border border-brand/20 bg-brand/10 px-3 py-1 text-xs font-semibold text-brand sm:inline-flex">
+        Nuevo
+      </span>
+
+    </div>
+
   </header>
 
-  <section class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+  <!-- ====================================================== -->
+  <!-- FORM CONTENT                                           -->
+  <!-- ====================================================== -->
 
-    <!-- Code -->
-    <div>
-      <shared-label-form
-        [title]="'permission.input.code.title'"
-        [description]="'permission.input.code.description'"
-        [required]="true">
+  <div class="space-y-8 p-5 sm:p-8">
 
-        <input
-          id="code"
-          type="text"
-          formControlName="code"
-          class="w-full"
-          [placeholder]="'permission.input.code.placeholder' | translate" />
+    <!-- ==================================================== -->
+    <!-- GENERAL INFORMATION                                  -->
+    <!-- ==================================================== -->
 
-      </shared-label-form>
+    <section class="space-y-5">
 
-      @if ( ifTouchField('code') ) {
+      <div class="flex items-center gap-3">
 
-        @if ( hasError('code', 'required') ) {
-          <p class="form-error ">
-            {{ 'error.label.code.required' | translate }}
+        <div class="flex size-9 items-center justify-center rounded-lg bg-neutral-tertiary text-body">
+          <i [class]="ICON_SOLID.SLIDERS"></i>
+        </div>
+
+        <div>
+          <h2 class="text-base font-semibold text-heading">
+            Información general
+          </h2>
+
+          <p class="text-xs text-muted">
+            Configura los datos principales del permiso.
           </p>
-        } @else if ( hasError('code', 'minlength') ) {
-          <p class="form-error ">
-            {{ 'error.label.code.minLength' | translate }}
-          </p>
-        } @else if ( hasError('code', 'maxlength') ) {
-          <p class="form-error ">
-            {{ 'error.label.code.maxLength' | translate }}
-          </p>
-        }
-      }
-    </div>
+        </div>
 
-    <!-- Action -->
-    <div>
-      <shared-label-form
-        [title]="'permission.input.action.title'"
-        [description]="'permission.input.action.description'"
-        [required]="true">
+      </div>
 
-        <select
-          id="action"
-          formControlName="action"
-          class="select select-bordered w-full">
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-          <option value="" disabled>
-            {{ 'permission.input.action.placeholder' | translate }}
-          </option>
+        <!-- Code -->
+        <div class="min-w-0">
 
-          @for (action of actions; track action[0]) {
-            <option [value]="action[0]">
-              {{ action[1] | translate }}
-            </option>
+          <shared-label-form
+            [title]="'permission.input.code.title'"
+            [description]="'permission.input.code.description'"
+            [required]="true">
+
+            <input
+              id="code"
+              type="text"
+              formControlName="code"
+              class="input input-bordered w-full border-default bg-neutral-primary text-heading placeholder:text-muted focus:border-brand focus:outline-brand"
+              [placeholder]="'permission.input.code.placeholder' | translate"
+            />
+
+          </shared-label-form>
+
+          @if (ifTouchField('code')) {
+
+            @if (hasError('code', 'required')) {
+              <p class="mt-2 flex items-center gap-2 text-xs font-medium text-danger">
+                <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION"></i>
+                {{ 'error.label.code.required' | translate }}
+              </p>
+            } @else if (hasError('code', 'minlength')) {
+              <p class="mt-2 flex items-center gap-2 text-xs font-medium text-danger">
+                <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION"></i>
+                {{ 'error.label.code.minLength' | translate }}
+              </p>
+            } @else if (hasError('code', 'maxlength')) {
+              <p class="mt-2 flex items-center gap-2 text-xs font-medium text-danger">
+                <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION"></i>
+                {{ 'error.label.code.maxLength' | translate }}
+              </p>
+            }
+
           }
 
-        </select>
+        </div>
 
-      </shared-label-form>
+        <!-- Action -->
+        <div class="min-w-0">
 
-      @if (
-        ifTouchField('action') &&
-        hasError('action','required')
-        ) {
-        <p class="form-error ">
-          {{ 'error.label.action.required' | translate }}
-        </p>
-      }
-    </div>
-  </section>
-
-  <!-- parent -->
-  @if( permissionForm.controls.action.value!){
-    @if( permissionParent().length === 0 ){
-       <shared-spinner label="spinner.label.loading.permission-parents"></shared-spinner>
-    } @else {
-      <section class="flex w-full min-w-0 justify-start">
-        <div class="w-full min-w-0">
           <shared-label-form
-            [title]="'permission.input.parent.title'"
-            [description]="'permission.input.parent.description'"
-            [required]="false">
+            [title]="'permission.input.action.title'"
+            [description]="'permission.input.action.description'"
+            [required]="true">
 
             <select
-              formControlName="parentId"
-              class="w-full min-w-0 max-w-full">
+              id="action"
+              formControlName="action"
+              class="select select-bordered w-full border-default bg-neutral-primary text-heading focus:border-brand focus:outline-brand">
 
-              <option [ngValue]="null">Sin permiso padre</option>
+              <option value="" disabled>
+                {{ 'permission.input.action.placeholder' | translate }}
+              </option>
 
-              @for (permission of permissionParent(); track permission.id) {
-                <option [ngValue]="permission.id">
-                  {{ permission.name }}
+              @for (action of actions; track action[0]) {
+                <option [value]="action[0]">
+                  {{ action[1] | translate }}
                 </option>
               }
+
             </select>
 
           </shared-label-form>
+
+          @if (ifTouchField('action') && hasError('action', 'required')) {
+            <p class="mt-2 flex items-center gap-2 text-xs font-medium text-danger">
+              <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION"></i>
+              {{ 'error.label.action.required' | translate }}
+            </p>
+          }
+
         </div>
+
+      </div>
+
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- PARENT PERMISSION                                    -->
+    <!-- ==================================================== -->
+
+    @if (permissionForm.controls.action.value) {
+
+      <section class="space-y-5">
+
+        <div class="flex items-center gap-3">
+
+          <div class="flex size-9 items-center justify-center rounded-lg bg-neutral-tertiary text-body">
+            <i [class]="ICON_SOLID.DIAGRAM_PROJECT"></i>
+          </div>
+
+          <div>
+            <h2 class="text-base font-semibold text-heading">
+              {{ 'permission.input.parent.title' | translate }}
+            </h2>
+
+            <p class="text-xs text-muted">
+              {{ 'permission.input.parent.description' | translate }}
+            </p>
+          </div>
+
+        </div>
+
+        @if (permissionParent().length === 0) {
+
+          <div class="flex items-center gap-3 rounded-xl border border-default bg-neutral-secondary p-4">
+            <shared-spinner label="spinner.label.loading.permission-parents" />
+          </div>
+
+        } @else {
+
+          <div class="rounded-xl border border-default bg-neutral-secondary/50 p-4 sm:p-5">
+
+            <shared-label-form
+              [title]="'permission.input.parent.title'"
+              [description]="'permission.input.parent.description'"
+              [required]="false">
+
+              <select
+                id="parentId"
+                formControlName="parentId"
+                class="select select-bordered w-full border-default bg-neutral-primary text-heading focus:border-brand focus:outline-brand">
+
+                <option [ngValue]="null">
+                  Sin permiso padre
+                </option>
+
+                @for (permission of permissionParent(); track permission.id) {
+                  <option [ngValue]="permission.id">
+                    {{ permission.name }}
+                  </option>
+                }
+
+              </select>
+
+            </shared-label-form>
+
+          </div>
+
+        }
+
       </section>
+
     }
-    
-  }
-  <section>
-<!--    <app-form-field translationKey="permission.translations">-->
-<!--      <input-ranslations-editor formControlName="translations" />-->
-<!--    </app-form-field>-->
-    <shared-translation-form
-      formControlName="translations">
-    </shared-translation-form>
 
-    @if ( ifTouchField('translations') ) {
+    <!-- ==================================================== -->
+    <!-- TRANSLATIONS                                         -->
+    <!-- ==================================================== -->
 
-      @if ( hasError('translations','required') ) {
-        <p class="form-error">
-          {{ 'error.label.translations.required' | translate }}
-        </p>
-      } @else if ( hasError('translations','minlength') ) {
-        <p class="form-error">
-          {{ 'error.label.translations.minLength' | translate }}
-        </p>
-      }
-    }
-  </section>
+    <section class="space-y-5">
 
+      <div class="flex items-center gap-3">
 
-  <footer class="flex justify-end border-t border-slate-200 pt-6 dark:border-slate-700">
-<!--    <button-->
-<!--      type="submit"-->
-<!--      [disabled]="permissionForm.invalid"-->
-<!--      class="button"-->
-<!--    >-->
-<!--      {{ 'btn.label.saved' | translate }}-->
-<!--    </button>-->
+        <div class="flex size-9 items-center justify-center rounded-lg bg-neutral-tertiary text-body">
+          <i [class]="ICON_SOLID.LANGUAGE"></i>
+        </div>
+
+        <div>
+          <h2 class="text-base font-semibold text-heading">
+            Traducciones
+          </h2>
+
+          <p class="text-xs text-muted">
+            Gestiona los textos del permiso en los idiomas disponibles.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="rounded-xl border border-default bg-neutral-secondary/50 p-4 sm:p-5">
+
+        <shared-translation-form
+          formControlName="translations">
+        </shared-translation-form>
+
+        @if (ifTouchField('translations')) {
+
+          @if (hasError('translations', 'required')) {
+            <p class="mt-3 flex items-center gap-2 text-xs font-medium text-danger">
+              <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION"></i>
+              {{ 'error.label.translations.required' | translate }}
+            </p>
+          } @else if (hasError('translations', 'minlength')) {
+            <p class="mt-3 flex items-center gap-2 text-xs font-medium text-danger">
+              <i [class]="ICON_SOLID.CIRCLE_EXCLAMATION"></i>
+              {{ 'error.label.translations.minLength' | translate }}
+            </p>
+          }
+
+        }
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- ====================================================== -->
+  <!-- FOOTER                                                 -->
+  <!-- ====================================================== -->
+
+  <footer class="flex flex-col-reverse gap-3 border-t border-default bg-neutral-secondary/50 px-5 py-5 sm:flex-row sm:justify-end sm:px-8">
+
     <shared-button
       type="submit"
       [svg]="icons.saveIcon"
-      icon="fa-solid fa-floppy-disk"
+      [icon]="ICON_SOLID.FLOPPY_DISK"
       tooltip="btn.label.saved"
       label="btn.label.saved"
       variant="ghost"
       [disabled]="!isValidForm()"
     />
+
   </footer>
+
 </form>
 
-<br/>
-<!--{{ permissionForm.value | json }}-->
-
-<!-- -->
+<!-- carga los child con los iconos svg -->
 <shared-icons #icons />
-
-

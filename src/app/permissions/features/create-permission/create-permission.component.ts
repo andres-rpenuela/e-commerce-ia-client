@@ -17,8 +17,8 @@ import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
 import { ToastService } from '@shared/servicies/toast/toast-service';
 import { Router } from '@angular/router';
 import { LoadingService } from '@shared/servicies/loading/loading.service';
-import { Permission } from '../../models/permission.model';
 import { CreatePermissionCommand } from '../../models/create-permission-command.model';
+import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 
 @Component({
   selector: 'app-create-permission',
@@ -85,7 +85,13 @@ export class CreatePermissionComponent implements OnInit {
 
   ngOnInit() {}
 
-  onSubmit(): void {
+  /**
+   * Crea un permiso a partir de los datos del formulario.
+   *
+   * Transforma las traducciones al formato esperado por el backend
+   * y gestiona los estados de carga, éxito y error.
+   */
+  protected onSubmit(): void {
     if (this.permissionForm.invalid) {
       this.permissionForm.markAllAsTouched();
       return;
@@ -98,16 +104,17 @@ export class CreatePermissionComponent implements OnInit {
       permissionAction: PERMISSION_ACTION_MAP.get(formValue.action!)!,
       parentId: formValue.parentId,
 
-      translations: formValue.translations!.flatMap((translation: any) =>
-        translation.fields.map((field: any) => ({
-          localeId: translation.localeId,
+      translations: formValue.translations!.map((translation: any) => ({
+        localeId: translation.localeId,
+        fields: translation.fields.map((field: any) => ({
           field: field.field,
           value: field.value,
         })),
-      ),
+      })),
     };
 
     this._loadingService.show();
+
     this._permissionService
       .create(request)
       .pipe(
@@ -116,12 +123,9 @@ export class CreatePermissionComponent implements OnInit {
         }),
       )
       .subscribe({
-        next: (response: Permission) => {
-          setTimeout(() => {
-            this._toastService.success('toast.permission.success');
-
-            this._router.navigate(['/permissions']);
-          }, 5000);
+        next: () => {
+          this._toastService.success('toast.permission.success');
+          this._router.navigate(['/permissions']);
         },
         error: (error) => {
           console.error('Error creating permission', error);
@@ -132,7 +136,6 @@ export class CreatePermissionComponent implements OnInit {
             ? body.details.map((detail: any) => `${detail.field}: ${detail.message}`).join('\n')
             : (body?.message ?? 'Ha ocurrido un error inesperado');
 
-          //window.alert(message);
           this._toastService.error(message);
         },
       });
@@ -154,4 +157,6 @@ export class CreatePermissionComponent implements OnInit {
   hasError(nameField: string, errorCode: string): boolean | undefined {
     return this.fieldForm(nameField!)?.hasError(errorCode);
   }
+
+  protected readonly ICON_SOLID = ICON_SOLID;
 }

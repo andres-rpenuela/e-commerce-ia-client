@@ -1,28 +1,59 @@
+
 @if (loading()) {
-  <shared-spinner />
+
+  <!-- Estado de carga -->
+  <div class="flex min-h-[calc(100dvh-4rem)] w-full
+              items-center justify-center p-4">
+
+    <shared-spinner />
+
+  </div>
+
 } @else if (aclNodes().length === 0) {
-  <p>No hay permisos disponibles.</p>
+
+  <!-- Estado vacío -->
+  <div class="flex min-h-[calc(100dvh-4rem)] w-full
+              flex-col items-center justify-center
+              px-6 py-12 text-center">
+
+    <div class="flex size-20 items-center justify-center
+                rounded-2xl border border-default
+                bg-neutral-secondary shadow-sm">
+
+      <i
+        [class]="ICON_SOLID.FOLDER_OPEN + ' text-brand text-4xl'"
+        aria-hidden="true">
+      </i>
+
+    </div>
+
+    <h3 class="mt-6 text-lg font-semibold text-heading">
+      No hay permisos disponibles
+    </h3>
+
+    <p class="mt-2 max-w-md text-sm leading-relaxed text-muted">
+      No se han encontrado permisos para mostrar.
+      Cuando haya elementos disponibles, aparecerán en este apartado.
+    </p>
+
+  </div>
+
 } @else {
+
   <shared-acl-panel>
 
-    <!-- Árbol de permisos -->
     <div acl-tree>
       <shared-acl-tree
         [nodes]="aclNodes()"
-        [selectable]="true"
-        [selectedIds]="selectedIds()"
         [selectedNodeId]="selectedNode()?.id ?? null"
-        (selectionChange)="onSelectionChange($event)"
         (nodeSelected)="onNodeSelected($event)"
       />
     </div>
 
-    <!-- Detalle del nodo seleccionado -->
     <div acl-detail>
-      <shared-acl-detail
-        [node]="selectedNode()"
-      />
+      <shared-acl-detail [node]="selectedNode()" />
     </div>
 
   </shared-acl-panel>
+
 }

@@ -1,0 +1,54 @@
+
+<main class="flex min-h-screen items-center justify-center bg-neutral-primary px-4 py-10">
+
+  <section
+    class="w-full max-w-lg rounded-2xl border border-default bg-neutral-secondary p-8 text-center shadow-sm sm:p-10"
+    aria-labelledby="access-denied-title"
+  >
+
+    <!-- Icono -->
+    <div
+      class="mx-auto mb-6 flex size-20 items-center justify-center rounded-2xl bg-brand/10 text-brand"
+    >
+      <i
+        [class]="ICON_SOLID.SHIELD + ' text-4xl'"
+        aria-hidden="true"
+      ></i>
+    </div>
+
+    <!-- Código de error -->
+    <p class="mb-2 text-sm font-semibold tracking-widest text-brand">
+      ERROR 403
+    </p>
+
+    <!-- Título -->
+    <h1
+      id="access-denied-title"
+      class="mb-4 text-2xl font-bold text-heading sm:text-3xl"
+    >
+      Acceso denegado
+    </h1>
+
+    <!-- Descripción -->
+    <p class="mb-8 text-sm leading-6 text-muted sm:text-base">
+      No tienes los permisos necesarios para acceder a esta página.
+      Si crees que se trata de un error, contacta con el administrador
+      del sistema.
+    </p>
+
+    <!-- Acción -->
+    <a
+      routerLink="/"
+      class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+    >
+      <i
+        [class]="ICON_SOLID.HOUSE"
+        aria-hidden="true"
+      ></i>
+
+      Volver al inicio
+    </a>
+
+  </section>
+
+</main>

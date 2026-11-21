@@ -19,3 +19,6 @@
 
 /* 2. Dile a Tailwind que escanee los archivos de Flowbite en node_modules */
 @source "../node_modules/flowbite";
+
+/* 3. DaisyUi */
+@plugin "daisyui";

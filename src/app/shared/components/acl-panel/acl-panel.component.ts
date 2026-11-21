@@ -1,5 +1,6 @@
 import { Component, input, signal } from '@angular/core';
 import { AclTreeNode } from '@shared/models/acl-tree-node.model';
+import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 
 
 @Component({
@@ -17,4 +18,6 @@ export class AclPanelComponent {
   selectNode(node: AclTreeNode): void {
     this.selectedNode.set(node);
   }
+
+  protected readonly ICON_SOLID = ICON_SOLID;
 }

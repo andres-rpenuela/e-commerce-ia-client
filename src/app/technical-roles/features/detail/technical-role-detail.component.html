@@ -1,0 +1,449 @@
+
+@if (loading()) {
+
+  <!-- ===================================================== -->
+  <!-- ESTADO DE CARGA                                       -->
+  <!-- ===================================================== -->
+
+  <div class="flex min-h-[60vh] flex-col items-center justify-center gap-4">
+
+    <shared-spinner
+      label="spinner.label.loading.permission-parents"
+    />
+
+    <p class="text-sm text-muted">
+      {{ 'spinner.label.loading.permission-parents' | translate }}
+    </p>
+
+  </div>
+
+} @else {
+
+  @if (technicalRole(); as role) {
+
+    <section class="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+
+
+      <!-- ================================================= -->
+      <!-- CABECERA                                          -->
+      <!-- ================================================= -->
+
+      <header
+        class="relative overflow-hidden rounded-2xl border border-default
+         bg-neutral-primary shadow-sm"
+      >
+
+        <!-- Indicador lateral -->
+        <div class="absolute inset-y-0 left-0 w-1 bg-brand"></div>
+
+        <div
+          class="flex flex-col gap-5 p-5 pl-7
+           sm:flex-row sm:items-center sm:justify-between
+           sm:p-7 sm:pl-8"
+        >
+
+          <!-- Información del rol -->
+          <div class="flex min-w-0 items-center gap-4">
+
+            <div
+              class="flex size-12 shrink-0 items-center justify-center
+               rounded-xl bg-brand/10 text-brand sm:size-14"
+            >
+              <i
+                [class]="ICON_SOLID.SHIELD_HALVED + ' text-xl sm:text-2xl'"
+                aria-hidden="true"
+              ></i>
+            </div>
+
+            <div class="min-w-0">
+
+              <div class="flex flex-wrap items-center gap-2">
+
+                <h1 class="text-xl font-bold tracking-tight text-heading sm:text-2xl">
+                  {{ 'technicalRole.detail.title' | translate }}
+                </h1>
+
+                <span class="badge badge-info badge-outline badge-sm">
+            {{ 'common.mode.view' | translate }}
+          </span>
+
+              </div>
+
+              <p class="mt-1 break-words text-sm leading-relaxed text-body">
+                {{ role.name }}
+              </p>
+
+            </div>
+
+          </div>
+
+          <!-- Acciones -->
+          <div class="flex shrink-0 flex-wrap items-center gap-2">
+
+            <!-- Volver al listado -->
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm gap-2
+           text-body hover:bg-neutral-secondary"
+              (click)="onCancel()"
+            >
+              <i
+                [class]="ICON_SOLID.ARROW_LEFT"
+                aria-hidden="true"
+              ></i>
+
+              {{ 'common.actions.back' | translate }}
+            </button>
+
+            <!-- Eliminar rol técnico -->
+            <button
+              type="button"
+              class="inline-flex items-center justify-center gap-2
+           rounded-xl border border-error/20
+           bg-error/10 px-4 py-2.5
+           text-sm font-semibold text-error
+           transition-all duration-200
+           hover:bg-error/20
+           focus-visible:outline focus-visible:outline-2
+           focus-visible:outline-offset-2 focus-visible:outline-error"
+              (click)="onDelete(role.id)"
+            >
+              <i
+                [class]="ICON_SOLID.TRASH"
+                aria-hidden="true"
+              ></i>
+
+              <span>{{ 'common.actions.delete' | translate }}</span>
+            </button>
+
+          </div>
+        </div>
+      </header>
+
+
+
+      <!-- ================================================= -->
+      <!-- INFORMACIÓN GENERAL                               -->
+      <!-- ================================================= -->
+
+      <article
+        class="overflow-hidden rounded-2xl border border-default
+               bg-neutral-primary shadow-sm"
+      >
+
+        <!-- Cabecera de sección -->
+        <div class="flex items-center gap-3 border-b border-default px-5 py-4 sm:px-6">
+
+          <div
+            class="flex size-10 shrink-0 items-center justify-center
+                   rounded-xl bg-brand/10 text-brand"
+          >
+            <i
+              [class]="ICON_SOLID.CIRCLE_INFO + ' text-lg'"
+              aria-hidden="true"
+            ></i>
+          </div>
+
+          <div class="min-w-0">
+
+            <h2 class="font-semibold text-heading">
+              {{ 'technicalRole.detail.generalInformation' | translate }}
+            </h2>
+
+            <p class="mt-0.5 text-xs text-muted">
+              {{ 'technicalRole.detail.generalInformationDescription' | translate }}
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- Datos del rol -->
+        <div class="grid grid-cols-1 gap-5 p-5 sm:p-6 md:grid-cols-2">
+
+          <!-- Identificador -->
+          <div class="space-y-2">
+
+            <span class="text-sm font-semibold text-heading">
+              ID
+            </span>
+
+            <div
+              class="flex min-h-12 items-center gap-3 rounded-xl
+                     border border-default bg-neutral-secondary px-4 py-3"
+            >
+
+              <i
+                [class]="ICON_SOLID.HASHTAG + ' text-muted'"
+                aria-hidden="true"
+              ></i>
+
+              <span class="text-sm font-medium tabular-nums text-body">
+                {{ role.id }}
+              </span>
+
+            </div>
+
+          </div>
+
+          <!-- Nombre -->
+          <div class="space-y-2">
+
+            <span class="text-sm font-semibold text-heading">
+              {{ 'technicalRole.fields.name' | translate }}
+            </span>
+
+            <div
+              class="flex min-h-12 items-center gap-3 rounded-xl
+                     border border-default bg-neutral-secondary px-4 py-3"
+            >
+
+              <i
+                [class]="ICON_SOLID.TAG + ' text-muted'"
+                aria-hidden="true"
+              ></i>
+
+              <span class="break-words text-sm font-medium text-body">
+                {{ role.name }}
+              </span>
+
+            </div>
+
+          </div>
+
+          <!-- Descripción -->
+          <div class="space-y-2 md:col-span-2">
+
+            <span class="text-sm font-semibold text-heading">
+              {{ 'technicalRole.fields.description' | translate }}
+            </span>
+
+            <div
+              class="flex min-h-24 items-start gap-3 rounded-xl
+                     border border-default bg-neutral-secondary px-4 py-3"
+            >
+
+              <i
+                [class]="ICON_SOLID.ALIGN_LEFT + ' mt-1 text-muted'"
+                aria-hidden="true"
+              ></i>
+
+              <p class="whitespace-pre-line break-words text-sm leading-relaxed text-body">
+                {{ role.description || '—' }}
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </article>
+
+
+      <!-- ================================================= -->
+      <!-- PERMISOS                                          -->
+      <!-- ================================================= -->
+
+      <article
+        class="overflow-hidden rounded-2xl border border-default
+               bg-neutral-primary shadow-sm"
+      >
+
+        <!-- Cabecera de sección -->
+        <div
+          class="flex flex-col gap-4 border-b border-default
+                 px-5 py-5 sm:flex-row sm:items-center
+                 sm:justify-between sm:px-6"
+        >
+
+          <div class="flex min-w-0 items-center gap-3">
+
+            <div
+              class="flex size-10 shrink-0 items-center justify-center
+                     rounded-xl bg-brand/10 text-brand"
+            >
+              <i
+                [class]="ICON_SOLID.DIAGRAM_PROJECT + ' text-lg'"
+                aria-hidden="true"
+              ></i>
+            </div>
+
+            <div class="min-w-0">
+
+              <h2 class="font-semibold text-heading">
+                {{ 'technicalRole.detail.permissions' | translate }}
+              </h2>
+
+              <p class="mt-0.5 text-xs leading-relaxed text-muted">
+                {{ 'technicalRole.detail.permissionsDescription' | translate }}
+              </p>
+
+            </div>
+
+          </div>
+
+          <!-- Contador de permisos -->
+          <div
+            class="flex w-fit shrink-0 items-center gap-3 rounded-xl
+                   border border-brand/20 bg-brand/5 px-4 py-2.5"
+          >
+
+            <div
+              class="flex size-9 items-center justify-center
+                     rounded-lg bg-brand/10 text-brand"
+            >
+              <i
+                [class]="ICON_SOLID.CHECK_DOUBLE"
+                aria-hidden="true"
+              ></i>
+            </div>
+
+            <div>
+
+              <p class="text-lg font-bold leading-none tabular-nums text-brand">
+                {{ selectedPermissionIds().length }}
+              </p>
+
+              <p class="mt-1 text-xs text-body">
+                {{ 'technicalRole.detail.selectedPermissions' | translate }}
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Árbol ACL -->
+        <div class="p-4 sm:p-5 md:p-6">
+
+          @if (aclNodes().length > 0) {
+            <div>
+
+              <div class="overflow-hidden rounded-xl mb-8">
+
+                <shared-acl-panel>
+
+                  <div acl-tree>
+                    <shared-acl-tree
+                      [nodes]="aclNodes()"
+                      [selectable]="false"
+                      [selectedIds]="selectedPermissionIds()"
+                      [selectedNodeId]="selectedNode()?.id ?? null"
+                      (nodeSelected)="onNodeSelected($event)"
+                    />
+                  </div>
+
+                  <div acl-detail>
+                    <shared-acl-detail [node]="selectedNode()" />
+                  </div>
+
+                </shared-acl-panel>
+
+              </div>
+            </div>
+
+          } @else {
+
+            <!-- Estado sin permisos -->
+            <div
+              class="flex flex-col items-center justify-center
+                     rounded-xl border border-dashed border-default
+                     bg-neutral-secondary px-5 py-12 text-center"
+            >
+
+              <div
+                class="flex size-14 items-center justify-center
+                       rounded-2xl bg-neutral-tertiary text-muted"
+              >
+                <i
+                  [class]="ICON_SOLID.FOLDER_OPEN + ' text-2xl'"
+                  aria-hidden="true"
+                ></i>
+              </div>
+
+              <h3 class="mt-4 font-semibold text-heading">
+                {{ 'technicalRole.detail.noPermissions' | translate }}
+              </h3>
+
+              <p class="mt-1 max-w-sm text-sm leading-relaxed text-body">
+                {{ 'technicalRole.detail.noPermissionsDescription' | translate }}
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      </article>
+
+
+      <!-- ================================================= -->
+      <!-- ACCIONES                                          -->
+      <!-- ================================================= -->
+
+      <footer
+        class="sticky bottom-0 z-10 -mx-4 border-t border-default
+               bg-neutral-primary/95 px-4 py-4 backdrop-blur-md
+               sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      >
+
+        <div class="mx-auto flex max-w-7xl justify-end">
+
+          <button
+            type="button"
+            class="btn btn-ghost w-full gap-2 sm:w-auto"
+            (click)="onCancel()"
+          >
+            <i [class]="ICON_SOLID.ARROW_LEFT"></i>
+            {{ 'common.actions.back' | translate }}
+          </button>
+
+        </div>
+
+      </footer>
+
+    </section>
+
+  } @else {
+
+    <!-- =================================================== -->
+      <!-- ROL NO ENCONTRADO                                   -->
+      <!-- =================================================== -->
+
+    <div
+      class="flex min-h-[50vh] flex-col items-center justify-center
+             gap-3 rounded-2xl border border-default
+             bg-neutral-primary p-6 text-center"
+    >
+
+      <div
+        class="flex size-14 items-center justify-center
+               rounded-2xl bg-neutral-secondary text-muted"
+      >
+        <i
+          [class]="ICON_SOLID.CIRCLE_EXCLAMATION + ' text-2xl'"
+          aria-hidden="true"
+        ></i>
+      </div>
+
+      <h2 class="font-semibold text-heading">
+        {{ 'technicalRole.detail.title' | translate }}
+      </h2>
+
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm gap-2"
+        (click)="onCancel()"
+      >
+        <i [class]="ICON_SOLID.ARROW_LEFT"></i>
+        {{ 'common.actions.back' | translate }}
+      </button>
+
+    </div>
+
+  }
+
+}

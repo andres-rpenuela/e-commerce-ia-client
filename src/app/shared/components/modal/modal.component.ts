@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 import { Modal } from 'flowbite';
+import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 
 @Component({
   selector: 'shared-modal',
@@ -35,8 +36,7 @@ export class ModalComponent {
   }
 
   open(): void {
-    this.previousFocusedElement =
-      document.activeElement instanceof HTMLElement
+    this.previousFocusedElement = document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
 
@@ -46,9 +46,13 @@ export class ModalComponent {
   close(): void {
     this.modal.hide();
 
+    // Primero devuelve el foco fuera del modal.
     this.previousFocusedElement?.focus();
     this.previousFocusedElement = null;
 
+    // Después ejecuta tu lógica actual de cierre.
     this.closed.emit();
   }
+
+  protected readonly ICON_SOLID = ICON_SOLID;
 }

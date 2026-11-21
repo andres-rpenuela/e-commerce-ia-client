@@ -1,0 +1,11 @@
+{
+  "technicalRole": {
+    "title": "Roles técnicos",
+    "description": "Gestiona los roles técnicos y consulta sus detalles.",
+    "empty": {
+      "title": "No hay roles técnicos registrados",
+      "description": "Los roles técnicos que crees aparecerán aquí."
+    },
+    "total": "Total de roles técnicos"
+  }
+}

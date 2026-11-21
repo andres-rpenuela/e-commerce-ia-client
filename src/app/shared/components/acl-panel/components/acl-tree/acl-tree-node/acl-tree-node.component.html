@@ -1,34 +1,115 @@
+
 <ng-template #renderNode let-node>
   <li class="acl-tree-node">
 
-    <div class="acl-tree-node__content">
+    <div
+      class="acl-tree-node__content
+             flex items-center gap-2
+             rounded-lg px-2 py-1
+             transition-colors duration-200
+             hover:bg-base-200/60"
+    >
 
       @if (selectable()) {
+
+
         <input
           type="checkbox"
-          class="checkbox checkbox-primary checkbox-sm"
-          [checked]="selectedIds().includes(node.id)"
-          (change)="onSelectionChange()"
+          class="size-5 shrink-0
+         appearance-auto
+         accent-[var(--color-primary)]
+         cursor-pointer
+         rounded
+         focus-visible:outline
+         focus-visible:outline-2
+         focus-visible:outline-offset-2
+         focus-visible:outline-primary
+         transition-colors duration-200"
+          [checked]="isChecked(node)"
+          [indeterminate]="isIndeterminate(node)"
+          (change)="onSelectionChange(node.id)"
           [attr.aria-label]="'Seleccionar ' + node.name"
         />
+
+
       }
+
+<!--      <button-->
+<!--        type="button"-->
+<!--        class="acl-tree-node__name-->
+<!--               flex-1 min-w-0-->
+<!--               rounded-md px-2.5 py-1.5-->
+<!--               text-left text-sm-->
+<!--               text-base-content-->
+<!--               transition-all duration-200-->
+<!--               hover:text-primary-->
+<!--               hover:bg-base-300/60-->
+<!--               focus-visible:outline-->
+<!--               focus-visible:outline-2-->
+<!--               focus-visible:outline-offset-2-->
+<!--               focus-visible:outline-primary"-->
+<!--        [ngClass]="{-->
+<!--          'bg-primary/10': isChecked(node),-->
+<!--          'text-primary': isChecked(node),-->
+<!--          'font-semibold': isChecked(node),-->
+<!--          'underline decoration-primary decoration-2 underline-offset-4': isChecked(node)-->
+<!--        }"-->
+<!--        (click)="onNodeSelected(node)"-->
+<!--      >-->
+<!--        {{ node.name }}-->
+<!--      </button>-->
 
       <button
         type="button"
-        class="acl-tree-node__name"
-        [class.bg-primary]="selectedNodeId() === node.id"
-        [class.text-primary-content]="selectedNodeId() === node.id"
-        [class.font-semibold]="selectedNodeId() === node.id"
-        [class.underline]="selectedNodeId() === node.id"
-        (click)="nodeSelected.emit( node )"
+        class="acl-tree-node__name
+    w-full min-w-0
+    rounded-lg px-3 py-2
+    text-left text-sm text-body
+    transition-all duration-200
+    hover:bg-neutral-tertiary
+    hover:text-brand
+    focus-visible:outline
+    focus-visible:outline-2
+    focus-visible:outline-brand"
+        [ngClass]="{
+    'bg-brand/10 text-brand font-semibold': selectedNodeId() === node.id,
+    'ring-1 ring-inset ring-brand/30': selectedIds().includes(node.id)
+  }"
+        (click)="onNodeSelected(node)"
       >
         {{ node.name }}
       </button>
 
+<!--      <button-->
+<!--        type="button"-->
+<!--        class="acl-tree-node__name-->
+<!--         w-full min-w-0-->
+<!--         rounded-lg px-3 py-2-->
+<!--         text-left text-sm text-body-->
+<!--         transition-all duration-200-->
+<!--         hover:bg-neutral-tertiary-->
+<!--         hover:text-brand-->
+<!--         focus-visible:outline-->
+<!--         focus-visible:outline-2-->
+<!--         focus-visible:outline-brand"-->
+<!--        [ngClass]="{-->
+<!--          'bg-brand/10 text-brand font-semibold': selectedNodeId() === node.id,-->
+<!--          'ring-1 ring-inset ring-brand/30': selectedNodeId() === node.id-->
+<!--        }"-->
+<!--        (click)="onNodeSelected(node)"-->
+<!--      >-->
+<!--        {{ node.name }}-->
+<!--      </button>-->
+
     </div>
 
     @if (node.children?.length > 0) {
-      <ul class="acl-tree-node__children">
+      <ul
+        class="acl-tree-node__children
+               ml-5 mt-1
+               border-l border-base-300
+               pl-3"
+      >
         @for (child of node.children; track child.id) {
           <ng-container
             [ngTemplateOutlet]="renderNode"

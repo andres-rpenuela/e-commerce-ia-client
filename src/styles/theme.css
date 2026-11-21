@@ -1,7 +1,18 @@
+
 /*
  * ============================================================
  * THEME SYSTEM
- * Tailwind CSS 4
+ * Tailwind CSS 4 + DaisyUI
+ * ============================================================
+ *
+ * Los colores se centralizan en variables CSS.
+ * El tema se controla mediante la clase .dark en <html>.
+ *
+ * Tailwind y DaisyUI consumen las mismas variables.
+ */
+
+/* ============================================================
+ * 1. TAILWIND THEME TOKENS
  * ============================================================
  */
 
@@ -32,8 +43,9 @@
 }
 
 /* ============================================================
-   LIGHT THEME
-   ============================================================ */
+ * 2. LIGHT THEME
+ * ============================================================
+ */
 
 :root {
   color-scheme: light;
@@ -61,11 +73,44 @@
   --theme-success: #059669;
   --theme-danger: #dc2626;
   --theme-warning: #d97706;
+
+  /* DaisyUI */
+  --color-base-100: var(--theme-neutral-primary);
+  --color-base-200: var(--theme-neutral-secondary);
+  --color-base-300: var(--theme-neutral-tertiary);
+  --color-base-content: var(--theme-heading);
+
+  --color-primary: var(--theme-brand);
+  --color-primary-content: #ffffff;
+
+  --color-secondary: var(--theme-neutral-tertiary);
+  --color-secondary-content: var(--theme-heading);
+
+  --color-success: var(--theme-success);
+  --color-success-content: #ffffff;
+
+  --color-error: var(--theme-danger);
+  --color-error-content: #ffffff;
+
+  --color-warning: var(--theme-warning);
+  --color-warning-content: #ffffff;
+
+  --color-neutral: var(--theme-neutral-tertiary);
+  --color-neutral-content: var(--theme-heading);
+
+  --color-info: #0284c7;
+  --color-info-content: #ffffff;
+
+  /* DaisyUI: superficies y bordes */
+  --radius-box: 0.75rem;
+  --radius-field: 0.5rem;
+  --radius-selector: 0.5rem;
 }
 
 /* ============================================================
-   DARK THEME
-   ============================================================ */
+ * 3. DARK THEME
+ * ============================================================
+ */
 
 html.dark {
   color-scheme: dark;
@@ -93,4 +138,54 @@ html.dark {
   --theme-success: #34d399;
   --theme-danger: #f87171;
   --theme-warning: #fbbf24;
+
+  /* DaisyUI */
+  --color-base-100: var(--theme-neutral-primary);
+  --color-base-200: var(--theme-neutral-secondary);
+  --color-base-300: var(--theme-neutral-tertiary);
+  --color-base-content: var(--theme-heading);
+
+  --color-primary: var(--theme-brand);
+  --color-primary-content: #0f172a;
+
+  --color-secondary: var(--theme-neutral-tertiary);
+  --color-secondary-content: var(--theme-heading);
+
+  --color-success: var(--theme-success);
+  --color-success-content: #0f172a;
+
+  --color-error: var(--theme-danger);
+  --color-error-content: #0f172a;
+
+  --color-warning: var(--theme-warning);
+  --color-warning-content: #0f172a;
+
+  --color-neutral: var(--theme-neutral-tertiary);
+  --color-neutral-content: var(--theme-heading);
+
+  --color-info: #38bdf8;
+  --color-info-content: #0f172a;
 }
+
+/**
+Cómo utilizarlo en tus componentes
+Ahora puedes utilizar las mismas clases independientemente del tema:
+<div class="bg-neutral-primary text-heading border border-default">
+  <h2 class="text-heading">Título</h2>
+  <p class="text-body">Descripción del contenido</p>
+  <span class="text-muted">Información secundaria</span>
+
+  <button class="btn btn-primary">
+    Guardar
+  </button>
+</div>
+
+
+Importante: tres detalles
+1. Texto: utiliza text-heading, text-body y text-muted. Evita text-white salvo que quieras expresamente texto blanco.
+2. Fondos: utiliza bg-neutral-primary, bg-neutral-secondary y bg-neutral-tertiary.
+3. DaisyUI: sus componentes (btn-primary, input, checkbox, etc.) consumirán las variables que hemos definido.
+
+
+Una consideración: si utilizas DaisyUI 5, estas variables deben estar dentro de un tema DaisyUI correctamente declarado con @plugin "daisyui" y @plugin "daisyui/theme". La configuración anterior define los tokens, pero no sustituye por sí sola la declaración de los temas de DaisyUI. Si ya tienes esa configuración, podemos integrarla para evitar duplicidades.
+ */

@@ -7,8 +7,9 @@ import { PermissionBasic } from '../models/permission-basic.model';
 import { Permission } from '../models/permission.model';
 import { CreatePermissionCommand } from '../models/create-permission-command.model';
 import { environment } from '../../../environments/environment';
-import { CACHE_TTL, STORAGE_KEY } from '@shared/contants/storage.data';
+import { CACHE_TTL, STORAGE_PERMISSION_KEY } from '@shared/contants/storage.data';
 import { PermissionTreeCache } from '@shared/caches/permission-tree.cache';
+import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/http-error-handler.service';
 
 
 
@@ -20,6 +21,9 @@ export class PermissionService {
   private readonly http = inject(HttpClient);
 
   private readonly apiUrl = `${environment.apiUrl}/permissions` ;
+
+  /** Servicio encargado de manejar los errores en peticiones http **/
+  private readonly httpErrorHandler = inject(HttpErrorHandlerService);
 
   findPermissionTree(forceRefresh = false): Observable<PermissionTree[]> {
 
@@ -47,6 +51,10 @@ export class PermissionService {
           },
           error: error => {
             console.error('[Permissions] Error HTTP:', error);
+            this.httpErrorHandler.handle(error, {
+              fallbackMessage: 'No ha sido posible obtener los roles técnicos.',
+              redirectOnForbidden: true
+            })
           },
         }),
       );
@@ -69,7 +77,7 @@ export class PermissionService {
   }
 
   private getCachedPermissionTree(): PermissionTree[] | null {
-    const cached = localStorage.getItem(STORAGE_KEY);
+    const cached = localStorage.getItem(STORAGE_PERMISSION_KEY);
 
     if (!cached) {
       return null;
@@ -100,13 +108,13 @@ export class PermissionService {
     };
 
     localStorage.setItem(
-      STORAGE_KEY,
+      STORAGE_PERMISSION_KEY,
       JSON.stringify(cache),
     );
   }
 
   invalidatePermissionTree(): void {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_PERMISSION_KEY);
   }
 
 

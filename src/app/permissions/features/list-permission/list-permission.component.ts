@@ -12,6 +12,7 @@ import { AclTreeNode } from '@shared/models/acl-tree-node.model';
 import { AclNodeType } from '@shared/types/acl-node.type';
 import { ToastService } from '@shared/servicies/toast/toast-service';
 import { JsonPipe } from '@angular/common';
+import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 
 @Component({
   selector: 'app-list-permission',
@@ -52,14 +53,23 @@ export class ListPermissionComponent implements OnInit {
       });
   }
 
+  /**
+   * Actualiza el nodo seleccionado para mostrar sus detalles.
+   *
+   * @param node Nodo seleccionado.
+   */
   onNodeSelected(node: AclTreeNode): void {
     this.selectedNode.set(node);
   }
-
-  onSelectionChange(id: number): void {
-    this.selectedIds.update((ids) =>
-      ids.includes(id) ? ids.filter((selectedId) => selectedId !== id) : [...ids, id],
-    );
+  /**
+   * Actualiza los identificadores de los nodos seleccionados.
+   *
+   * La selección jerárquica ya ha sido procesada por AclTreeComponent.
+   *
+   * @param selectedIds Identificadores de los nodos seleccionados.
+   */
+  onSelectionChange(selectedIds: number[]): void {
+    this.selectedIds.set(selectedIds);
   }
 
   private toAclTreeNode(permission: PermissionTree): AclTreeNode {
@@ -72,4 +82,6 @@ export class ListPermissionComponent implements OnInit {
       children: (permission.children ?? []).map((child) => this.toAclTreeNode(child)),
     };
   }
+
+  protected readonly ICON_SOLID = ICON_SOLID;
 }

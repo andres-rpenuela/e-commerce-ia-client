@@ -1,5 +1,9 @@
 import { Component, ViewChild, type TemplateRef } from '@angular/core';
 
+/**
+ * Iconos SVG para renderizar en otros componentes
+ *
+ */
 @Component({
   selector: 'shared-icons',
   templateUrl: './icons.component.html'

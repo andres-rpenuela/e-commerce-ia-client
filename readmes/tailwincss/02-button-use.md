@@ -334,6 +334,7 @@ Importación en `styles.css`:
 ```css
 @import "tailwindcss";
 @import "@fortawesome/fontawesome-free/css/all.min.css";
+@plugin "daisyui";
 ```
 
 Ejemplos:

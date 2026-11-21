@@ -1,20 +1,54 @@
-<div class="form-control">
+<!--<div class="form-control">-->
+<!--  <label-->
+<!--    [for]="labelFor()"-->
+<!--    [ngClass]="[labelClass()]">-->
+<!--    <span class="label-text font-semibold">-->
+<!--      {{ title() | translate }}-->
+<!--    </span>-->
+<!--    @if ( required() ) {-->
+<!--      <span class="text-danger">*</span>-->
+<!--    }-->
+<!--  </label>-->
+
+<!--  @if( description() ) {-->
+<!--    <p class="text-sm text-base-content/70 mb-2">-->
+<!--      {{ description() | translate }}-->
+<!--    </p>-->
+<!--  }-->
+
+<!--  <ng-content />-->
+<!--</div>-->
+
+<div class="form-control w-full">
+
+  <!-- Label -->
   <label
     [for]="labelFor()"
-    [ngClass]="[labelClass()]">
-    <span class="label-text font-semibold">
+    [ngClass]="[labelClass()]"
+    class="mb-1 flex items-center gap-1"
+  >
+    <span class="text-sm font-semibold text-heading">
       {{ title() | translate }}
     </span>
-    @if ( required() ) {
-      <span class="text-danger">*</span>
+
+    @if (required()) {
+      <span
+        class="text-sm font-bold text-danger"
+        aria-hidden="true"
+      >
+        *
+      </span>
     }
   </label>
 
-  @if( description() ) {
-    <p class="text-sm text-base-content/70 mb-2">
+  <!-- Description -->
+  @if (description()) {
+    <p class="mb-2 text-sm text-muted">
       {{ description() | translate }}
     </p>
   }
 
+  <!-- Projected form control -->
   <ng-content />
+
 </div>

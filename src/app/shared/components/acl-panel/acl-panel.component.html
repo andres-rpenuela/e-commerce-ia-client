@@ -1,34 +1,58 @@
+<!-- Nota:
+El contenido que quieras proyectar debe llevar
+los atributos acl-tree o acl-detail
+Ejemplo:
+```
+<shared-acl-panel>
+
+  <div acl-tree>
+    prueba
+  </div>
+
+  <div acl-detail>
+    Detalles
+  </div>
+
+</shared-acl-panel>
+```
+
+Con `<ng-content select="[acl-tree]" />`
+-->
+
 <div class="acl-panel">
-  <!-- Nota:
-  El contenido que quieras proyectar debe llevar
-  los atributos acl-tree o acl-detail
-  Ejemplo:
-  ```
-  <shared-acl-panel>
 
-    <div acl-tree>
-      prueba
-    </div>
-
-    <div acl-detail>
-      Detalles
-    </div>
-
-  </shared-acl-panel>
-  ```
-
-  Con `<ng-content select="[acl-tree]" />`
-
-
-  -->
-  <!-- Panel izquierdo: árbol -->
+  <!-- Lista de permisos -->
   <aside class="acl-panel__tree">
-    <ng-content select="[acl-tree]" />
+
+    <div class="acl-panel__header">
+      <i [class]="ICON_SOLID.SITEMAP + 'text-brand'" aria-hidden="true"></i>
+
+      <h3 class="text-sm font-semibold text-heading">
+        Árbol de permisos
+      </h3>
+    </div>
+
+    <div class="acl-panel__content">
+      <ng-content select="[acl-tree]" />
+    </div>
+
   </aside>
 
-  <!-- Panel derecho: detalles -->
+  <!-- Detalle del permiso -->
   <section class="acl-panel__detail">
-    <ng-content select="[acl-detail]" />
+
+    <div class="acl-panel__header">
+      <i [class]="ICON_SOLID.CIRCLE_INFO + 'text-brand'" aria-hidden="true"></i>
+
+      <h3 class="text-sm font-semibold text-heading">
+        Detalle del permiso
+      </h3>
+    </div>
+
+    <div class="acl-panel__content">
+      <ng-content select="[acl-detail]" />
+    </div>
+
   </section>
 
 </div>

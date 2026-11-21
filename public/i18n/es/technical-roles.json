@@ -1,0 +1,11 @@
+{
+  "technicalRole": {
+    "title": "Technical roles",
+    "description": "Manage technical roles and view their details.",
+    "empty": {
+      "title": "No technical roles registered",
+      "description": "The technical roles you create will appear here."
+    },
+    "total": "Total technical roles"
+  }
+}

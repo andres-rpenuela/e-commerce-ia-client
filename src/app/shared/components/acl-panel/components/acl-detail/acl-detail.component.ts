@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { AclTreeNode } from '@shared/models/acl-tree-node.model';
+import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 
 @Component({
   selector: 'shared-acl-detail',
@@ -9,4 +10,5 @@ import { AclTreeNode } from '@shared/models/acl-tree-node.model';
 })
 export class AclDetailComponent {
   readonly node = input<AclTreeNode | null>(null);
+  protected readonly ICON_SOLID = ICON_SOLID;
 }

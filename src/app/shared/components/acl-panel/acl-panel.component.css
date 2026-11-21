@@ -1,25 +1,60 @@
-@import "tailwindcss";
+
+/* ============================================================
+   ACL PANEL
+   ============================================================ */
+
 .acl-panel {
   display: grid;
-  grid-template-columns: minmax(280px, 35%) minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
   gap: 1rem;
-  min-height: 500px;
 }
+
+/* ============================================================
+   PANELS
+   ============================================================ */
 
 .acl-panel__tree,
 .acl-panel__detail {
   min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--theme-border);
+  border-radius: 0.75rem;
+  background-color: var(--theme-neutral-primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.acl-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--theme-border);
+  background-color: var(--theme-neutral-secondary);
+}
+
+/* ============================================================
+   CONTENT
+   ============================================================ */
+
+.acl-panel__content {
+  min-width: 0;
   padding: 1rem;
-  border: 1px solid var(--color-base-300);
-  border-radius: var(--radius-box);
 }
 
-.acl-panel__tree {
-  overflow-y: auto;
-}
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .acl-panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
