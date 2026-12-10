@@ -11,100 +11,154 @@
   <!-- ===================================================== -->
   <!-- CABECERA                                              -->
   <!-- ===================================================== -->
+  <shared-acl-page-header
+    [title]=" 'technicalRole.list.title' | translate"
+    [description]="'technicalRole.list.subtitle' | translate"
+    [icon]="ICON_SOLID.SHIELD_HALVED"
+    [mode]="FormMode.SHOW"
+    [loading]="loading()"
+  >
 
-  <header class="relative">
+    <div aclPageHeaderActions>
 
-    <!-- Indicador lateral de marca -->
-    <div class="absolute inset-y-0 left-0 w-1 bg-brand"></div>
-
-    <div
-      class="flex flex-col gap-5 p-5 pl-7
-             sm:flex-row sm:items-center sm:justify-between
-             sm:p-7 sm:pl-8"
-    >
-
-      <!-- Información de cabecera -->
-      <div class="flex min-w-0 items-center gap-4">
-
-        <!-- Icono -->
-        <div
-          class="flex size-12 shrink-0 items-center justify-center
-                 rounded-xl bg-brand/10 text-brand
-                 sm:size-14"
-        >
-          <i
-            [class]="ICON_SOLID.SHIELD_HALVED + ' text-xl sm:text-2xl'"
-            aria-hidden="true"
-          ></i>
-        </div>
-
-        <!-- Título y descripción -->
-        <div class="min-w-0">
-
-          <h1 class="text-xl font-bold tracking-tight text-heading sm:text-2xl">
-            {{ 'technicalRole.title' | translate }}
-          </h1>
-
-          <p class="mt-1 text-sm leading-relaxed text-body">
-            {{ 'technicalRole.description' | translate }}
-          </p>
-
-        </div>
-
-      </div>
-
-      <!-- Acciones -->
+      <!-- Contador de roles -->
       <div
-        class="flex flex-wrap items-center gap-3
-               pl-16 sm:pl-0"
+        class="inline-flex shrink-0 items-center gap-2
+                       rounded-xl border border-default
+                       bg-neutral-secondary/50 px-4 py-2.5
+                       text-sm text-body
+                       mr-1"
       >
+        <i
+          [class]="ICON_SOLID.SHIELD + ' text-brand'"
+          aria-hidden="true"
+        ></i>
 
-        <!-- Contador de roles -->
-        <div
-          class="inline-flex shrink-0 items-center gap-2
-                 rounded-xl border border-default
-                 bg-neutral-secondary/50 px-4 py-2.5
-                 text-sm text-body"
-        >
-          <i
-            [class]="ICON_SOLID.SHIELD + ' text-brand'"
-            aria-hidden="true"
-          ></i>
+        <span class="font-semibold tabular-nums text-heading">
+                  {{ technicalRoleBasicList().length }}
+                </span>
 
-          <span class="font-semibold tabular-nums text-heading">
-            {{ technicalRoleBasicList().length }}
-          </span>
-
-          <span class="text-muted">
-            {{ 'technicalRole.title' | translate }}
-          </span>
-        </div>
-
-        <!-- Crear rol -->
-        <button
-          type="button"
-          class="inline-flex items-center justify-center gap-2
-                 rounded-xl bg-brand px-4 py-2.5
-                 text-sm font-semibold text-white
-                 shadow-sm transition-all duration-200
-                 hover:bg-brand-hover
-                 focus-visible:outline focus-visible:outline-2
-                 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          (click)="onCreate()"
-        >
-          <i
-            [class]="ICON_SOLID.PLUS"
-            aria-hidden="true"
-          ></i>
-
-          <span>{{ 'technicalRole.action.create' | translate }}</span>
-        </button>
-
+        <span class="text-muted">
+                  {{ 'technicalRole.list.title' | translate }}
+                </span>
       </div>
+
+      <!-- Crear rol -->
+      <button
+        type="button"
+        class="inline-flex items-center justify-center gap-2
+                       rounded-xl bg-brand px-4 py-2.5
+                       text-sm font-semibold text-white
+                       shadow-sm transition-all duration-200
+                       hover:bg-brand-hover
+                       focus-visible:outline focus-visible:outline-2
+                       focus-visible:outline-offset-2 focus-visible:outline-brand"
+        (click)="onCreate()"
+      >
+        <i
+          [class]="ICON_SOLID.PLUS"
+          aria-hidden="true"
+        ></i>
+
+        <span>{{ 'technicalRole.action.create' | translate }}</span>
+      </button>
 
     </div>
 
-  </header>
+  </shared-acl-page-header>
+  <!--  <header class="relative">-->
+
+  <!--    &lt;!&ndash; Indicador lateral de marca &ndash;&gt;-->
+  <!--    <div class="absolute inset-y-0 left-0 w-1 bg-brand"></div>-->
+
+  <!--    <div-->
+  <!--      class="flex flex-col gap-5 p-5 pl-7-->
+  <!--             sm:flex-row sm:items-center sm:justify-between-->
+  <!--             sm:p-7 sm:pl-8"-->
+  <!--    >-->
+
+  <!--      &lt;!&ndash; Información de cabecera &ndash;&gt;-->
+  <!--      <div class="flex min-w-0 items-center gap-4">-->
+
+  <!--        &lt;!&ndash; Icono &ndash;&gt;-->
+  <!--        <div-->
+  <!--          class="flex size-12 shrink-0 items-center justify-center-->
+  <!--                 rounded-xl bg-brand/10 text-brand-->
+  <!--                 sm:size-14"-->
+  <!--        >-->
+  <!--          <i-->
+  <!--            [class]="ICON_SOLID.SHIELD_HALVED + ' text-xl sm:text-2xl'"-->
+  <!--            aria-hidden="true"-->
+  <!--          ></i>-->
+  <!--        </div>-->
+
+  <!--        &lt;!&ndash; Título y descripción &ndash;&gt;-->
+  <!--        <div class="min-w-0">-->
+
+  <!--          <h1 class="text-xl font-bold tracking-tight text-heading sm:text-2xl">-->
+  <!--            {{ 'technicalRole.title' | translate }}-->
+  <!--          </h1>-->
+
+  <!--          <p class="mt-1 text-sm leading-relaxed text-body">-->
+  <!--            {{ 'technicalRole.description' | translate }}-->
+  <!--          </p>-->
+
+  <!--        </div>-->
+
+  <!--      </div>-->
+
+  <!--      &lt;!&ndash; Acciones &ndash;&gt;-->
+  <!--      <div-->
+  <!--        class="flex flex-wrap items-center gap-3-->
+  <!--               pl-16 sm:pl-0"-->
+  <!--      >-->
+
+  <!--        &lt;!&ndash; Contador de roles &ndash;&gt;-->
+  <!--        <div-->
+  <!--          class="inline-flex shrink-0 items-center gap-2-->
+  <!--                 rounded-xl border border-default-->
+  <!--                 bg-neutral-secondary/50 px-4 py-2.5-->
+  <!--                 text-sm text-body"-->
+  <!--        >-->
+  <!--          <i-->
+  <!--            [class]="ICON_SOLID.SHIELD + ' text-brand'"-->
+  <!--            aria-hidden="true"-->
+  <!--          ></i>-->
+
+  <!--          <span class="font-semibold tabular-nums text-heading">-->
+  <!--            {{ technicalRoleBasicList().length }}-->
+  <!--          </span>-->
+
+  <!--          <span class="text-muted">-->
+  <!--            {{ 'technicalRole.title' | translate }}-->
+  <!--          </span>-->
+  <!--        </div>-->
+
+  <!--        &lt;!&ndash; Crear rol &ndash;&gt;-->
+  <!--        <button-->
+  <!--          type="button"-->
+  <!--          class="inline-flex items-center justify-center gap-2-->
+  <!--                 rounded-xl bg-brand px-4 py-2.5-->
+  <!--                 text-sm font-semibold text-white-->
+  <!--                 shadow-sm transition-all duration-200-->
+  <!--                 hover:bg-brand-hover-->
+  <!--                 focus-visible:outline focus-visible:outline-2-->
+  <!--                 focus-visible:outline-offset-2 focus-visible:outline-brand"-->
+  <!--          (click)="onCreate()"-->
+  <!--        >-->
+  <!--          <i-->
+  <!--            [class]="ICON_SOLID.PLUS"-->
+  <!--            aria-hidden="true"-->
+  <!--          ></i>-->
+
+  <!--          <span>{{ 'technicalRole.action.create' | translate }}</span>-->
+  <!--        </button>-->
+
+  <!--      </div>-->
+
+  <!--    </div>-->
+
+  <!--  </header>-->
 
 </section>
 

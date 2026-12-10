@@ -21,6 +21,8 @@ import { PermissionTree } from '../../../permissions/models/permission-tree.mode
 import { AclDetailComponent } from '@shared/components/acl-panel/components/acl-detail/acl-detail.component';
 import { AclPanelComponent } from '@shared/components/acl-panel/acl-panel.component';
 import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/http-error-handler.service';
+import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-page-header.component';
+import { FormMode } from '@shared/types/form-mode.type';
 
 @Component({
   selector: 'app-technical-role-detail',
@@ -32,6 +34,7 @@ import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/ht
     TranslationInputFormComponent,
     AclDetailComponent,
     AclPanelComponent,
+    AclPageHeaderComponent,
   ],
   templateUrl: './technical-role-detail.component.html',
 })
@@ -198,7 +201,7 @@ export default class TechnicalRoleDetailComponent implements OnInit {
       next: () => {
         this.router.navigate(['/technical-role/list']);
       },
-      error: error => this.httpErrorHandler.handle(error)
+      error: (error) => this.httpErrorHandler.handle(error),
     });
   }
 
@@ -207,4 +210,5 @@ export default class TechnicalRoleDetailComponent implements OnInit {
   // ---------------------------------------------------------
 
   protected readonly ICON_SOLID: IconSolid = ICON_SOLID;
+  protected readonly FormMode = FormMode;
 }

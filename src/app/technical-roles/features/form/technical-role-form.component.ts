@@ -25,6 +25,7 @@ import { AclDetailComponent } from '@shared/components/acl-panel/components/acl-
 import { AclPanelComponent } from '@shared/components/acl-panel/acl-panel.component';
 import { environment } from '../../../../environments/environment';
 import { LoadingService } from '@shared/servicies/loading/loading.service';
+import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-page-header.component';
 
 @Component({
   imports: [
@@ -39,6 +40,7 @@ import { LoadingService } from '@shared/servicies/loading/loading.service';
     AclTreeNodeComponent,
     AclDetailComponent,
     AclPanelComponent,
+    AclPageHeaderComponent,
   ],
   selector: 'technical-role-form.component-form',
   styleUrl: './technical-role-form.component.css',
@@ -198,6 +200,9 @@ export default class TechnicalRoleFormComponent implements OnInit {
     this.router.navigate(['/technical-role/list']);
   }
 
+  onDelete(){
+    this.technicalRoleService.delete( this.id()!! )
+  }
   // ---------------------------------------------------------
   // Acciones
   // ---------------------------------------------------------
@@ -230,7 +235,7 @@ export default class TechnicalRoleFormComponent implements OnInit {
       },
       error: (error) => {
         console.error('[TechnicalRole] Error al guardar/editar:', error);
-        this.httpErrorHandler.handle(error)
+        this.httpErrorHandler.handle(error);
         //this.loading.set(false);
       },
       complete: () => {
@@ -492,4 +497,6 @@ export default class TechnicalRoleFormComponent implements OnInit {
   hasError(nameField: string, errorCode: string): boolean | undefined {
     return this.fieldForm(nameField!)?.hasError(errorCode);
   }
+
+  protected readonly FormMode = FormMode;
 }

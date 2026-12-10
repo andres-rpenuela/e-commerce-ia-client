@@ -10,6 +10,8 @@ import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/ht
 
 import { TechnicalRoleBasic } from '../../models/technical-role.model';
 import { TechnicalRoleService } from '../../servicies/technical-role-service';
+import { FormMode } from '@shared/types/form-mode.type';
+import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-page-header.component';
 
 /**
  * Componente encargado de mostrar el listado de roles técnicos.
@@ -24,16 +26,11 @@ import { TechnicalRoleService } from '../../servicies/technical-role-service';
  */
 @Component({
   selector: 'app-technical-role-list',
-  imports: [
-    RouterLink,
-    TranslatePipe,
-    SpinnerComponent
-  ],
+  imports: [RouterLink, TranslatePipe, SpinnerComponent, AclPageHeaderComponent],
   templateUrl: './technical-role-list.component.html',
-  styleUrl: './technical-role-list.component.css'
+  styleUrl: './technical-role-list.component.css',
 })
 export default class TechnicalRoleListComponent implements OnInit {
-
   // ============================================================
   // DEPENDENCIES
   // ============================================================
@@ -65,14 +62,12 @@ export default class TechnicalRoleListComponent implements OnInit {
    */
   readonly loading = signal<boolean>(false);
 
-
   // ============================================================
   // CONSTANTS
   // ============================================================
 
   /** Catálogo de iconos utilizados en las acciones del listado. */
   protected readonly ICON_SOLID = ICON_SOLID;
-
 
   // ============================================================
   // LIFECYCLE
@@ -115,11 +110,9 @@ export default class TechnicalRoleListComponent implements OnInit {
   onDelete(id: number): void {
     this.technicalRoleService.delete(id).subscribe({
       next: () => {
-        this.technicalRoleBasicList.update(roles =>
-          roles.filter(role => role.id !== id)
-        );
+        this.technicalRoleBasicList.update((roles) => roles.filter((role) => role.id !== id));
       },
-      error: error => this.httpErrorHandler.handle(error)
+      error: (error) => this.httpErrorHandler.handle(error),
     });
   }
 
@@ -149,31 +142,31 @@ export default class TechnicalRoleListComponent implements OnInit {
    * @returns void
    */
   private loadTechnicalRoles(): void {
-
     // Step 1. Activar el indicador de carga.
     this.loading.set(true);
 
     // Step 2. Solicitar el listado de roles técnicos básicos.
-    this.technicalRoleService.findAllTechnicalRolesBasic()
+    this.technicalRoleService
+      .findAllTechnicalRolesBasic()
       .pipe(
-
         // Step 2.1. Desactivar el indicador al finalizar la petición.
-        finalize(() => this.loading.set(false))
+        finalize(() => this.loading.set(false)),
       )
       .subscribe({
-
         // Step 3. Actualizar el listado con los datos recibidos.
-        next: roles => this.technicalRoleBasicList.set(roles),
+        next: (roles) => this.technicalRoleBasicList.set(roles),
 
         // Step 4. Delegar el tratamiento del error HTTP.
-        error: error => this.httpErrorHandler.handle(error, {
-          redirectTo: {
-            path: ['/error'],
-            title: 'Error al cargar los roles técnicos',
-            message: 'No ha sido posible obtener los roles técnicos.'
-          }
-        })
+        error: (error) =>
+          this.httpErrorHandler.handle(error, {
+            redirectTo: {
+              path: ['/error'],
+              title: 'Error al cargar los roles técnicos',
+              message: 'No ha sido posible obtener los roles técnicos.',
+            },
+          }),
       });
   }
 
+  protected readonly FormMode = FormMode;
 }
