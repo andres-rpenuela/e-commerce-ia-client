@@ -162,7 +162,7 @@ export class ContadorComponent implements ControlValueAccessor, OnInit {
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { ContadorComponent } from './contador.component';
+import { ContadorComponent } from './contador.components';
 
 @Component({
   selector: 'app-root',
@@ -373,7 +373,7 @@ export class ContadorComponent implements ControlValueAccessor, Validator, OnIni
 En el formulario padre ya no necesitas declarar la lógica de números pares en los `Validators`. Angular absorberá el error automáticamente:
 
 ```typescript
-// En app.component.ts
+// En app.components.ts
 this.miFormulario = fb.group({
   cantidad: [0] // Válido inicialmente porque 0 es par. Si sube a 1, el formulario se vuelve .invalid
 });

@@ -42,7 +42,7 @@ import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-p
     AclPanelComponent,
     AclPageHeaderComponent,
   ],
-  selector: 'technical-role-form.component-form',
+  selector: 'technical-role-form.components-form',
   styleUrl: './technical-role-form.component.css',
   templateUrl: './technical-role-form.component.html',
 })
@@ -480,7 +480,7 @@ export default class TechnicalRoleFormComponent implements OnInit {
   }
 
   /**
-   * Methods helpers form
+   * Methods services form
    */
   isValidForm(): boolean {
     return this.form.valid;

@@ -9,7 +9,7 @@ import { InjectionToken } from '@angular/core';
  *
  * import { ApplicationConfig } from '@angular/core';
  * import { STORAGE } from '@shared/storage/storage.token';
- * import { LocalStorageService } from '@shared/storage/services/local-storage.service';
+ * import { LocalStorageService } from '@shared/storage/services/local-storage.services';
  *
  * export const appConfig: ApplicationConfig = {
  *   providers: [

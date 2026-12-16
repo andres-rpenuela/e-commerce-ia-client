@@ -1120,8 +1120,8 @@ import { AclTreeNode } from '@shared/models/acl-tree-node.model';
   selector: 'shared-acl-tree-node',
   standalone: true,
   imports: [NgTemplateOutlet],
-  templateUrl: './acl-tree-node.component.html',
-  styleUrl: './acl-tree-node.component.css',
+  templateUrl: './acl-tree-node.components.html',
+  styleUrl: './acl-tree-node.components.css',
 })
 export class AclTreeNodeComponent {
 
@@ -1489,7 +1489,7 @@ Si utilizamos un componente standalone, debemos importar la directiva.
   selector: 'app-tree',
   standalone: true,
   imports: [],
-  templateUrl: './tree.component.html',
+  templateUrl: './tree.components.html',
 })
 ```
 
@@ -1502,7 +1502,7 @@ import { NgTemplateOutlet } from '@angular/common';
   selector: 'app-tree',
   standalone: true,
   imports: [NgTemplateOutlet],
-  templateUrl: './tree.component.html',
+  templateUrl: './tree.components.html',
 })
 ```
 
@@ -1872,7 +1872,7 @@ Cada instancia recibirá un nodo y será responsable de representar sus hijos.
 ```typescript
 import { Component, input, output } from '@angular/core';
 
-import { AclTreeNodeComponent } from './acl-tree-node.component';
+import { AclTreeNodeComponent } from './acl-tree-node.components';
 
 import { AclTreeNode } from '@shared/models/acl-tree-node.model';
 
@@ -1880,8 +1880,8 @@ import { AclTreeNode } from '@shared/models/acl-tree-node.model';
   selector: 'shared-acl-tree-node',
   standalone: true,
   imports: [AclTreeNodeComponent],
-  templateUrl: './acl-tree-node.component.html',
-  styleUrl: './acl-tree-node.component.css',
+  templateUrl: './acl-tree-node.components.html',
+  styleUrl: './acl-tree-node.components.css',
 })
 export class AclTreeNodeComponent {
 
@@ -1997,7 +1997,7 @@ Este componente será `AclTreeComponent`.
 ```typescript
 import { Component, input, output } from '@angular/core';
 
-import { AclTreeNodeComponent } from './acl-tree-node/acl-tree-node.component';
+import { AclTreeNodeComponent } from './acl-tree-node/acl-tree-node.components';
 
 import { AclTreeNode } from '@shared/models/acl-tree-node.model';
 
@@ -2005,7 +2005,7 @@ import { AclTreeNode } from '@shared/models/acl-tree-node.model';
   selector: 'shared-acl-tree',
   standalone: true,
   imports: [AclTreeNodeComponent],
-  templateUrl: './acl-tree.component.html',
+  templateUrl: './acl-tree.components.html',
 })
 export class AclTreeComponent {
 

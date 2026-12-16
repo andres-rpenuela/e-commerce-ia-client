@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { FormMode } from '@shared/types/form-mode.type';
 import { TranslatePipe } from '@ngx-translate/core';
 /**
@@ -33,7 +33,15 @@ export class AclPageHeaderComponent {
   /** Indica si se deben ocultar las acciones durante la carga. */
   readonly loading = input(false);
 
+  readonly totalItems = input<number>(0);
+  // readonly refresh = output<void>();
+  // readonly delete = output<void>();
+
   /** Indica si debe mostrarse la etiqueta del modo. */
   readonly showMode = computed(() => this.mode() !== null);
   protected readonly FormMode = FormMode;
+
+  findAll(){
+
+  }
 }

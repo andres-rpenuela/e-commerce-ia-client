@@ -141,7 +141,7 @@ export class CreatePermissionComponent implements OnInit {
       });
   }
 
-  /** Methods helpers form */
+  /** Methods services form */
   isValidForm(): boolean {
     return this.permissionForm.valid;
   }

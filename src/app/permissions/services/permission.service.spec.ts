@@ -14,7 +14,7 @@ describe('PermissionService', () => {
     //dependencies
     let httpTestingController: HttpTestingController;
 
-    //service under test
+    //services under test
     let service: PermissionService;
 
     // configuration for the test module
@@ -36,12 +36,12 @@ describe('PermissionService', () => {
       httpTestingController.verify();
     });
 
-    // Test if the service is created successfully
+    // Test if the services is created successfully
     it('should be created', () => {
         expect(service).toBeTruthy();
     });
 
-    // Test if the service can fetch a permission by ID
+    // Test if the services can fetch a permission by ID
     it('should fetch permission by ID', () => {
         const mockPermission = {
           id: 1,

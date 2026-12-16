@@ -5,8 +5,8 @@
 // @Component({
 //   selector: 'shared-acl-tree-node',
 //   imports: [NgTemplateOutlet, NgClass],
-//   templateUrl: './acl-tree-node.component.html',
-//   styleUrl: './acl-tree-node.component.css',
+//   templateUrl: './acl-tree-node.components.html',
+//   styleUrl: './acl-tree-node.components.css',
 // })
 // export class AclTreeNodeComponent {
 //   readonly node = input.required<AclTreeNode>();

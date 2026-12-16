@@ -22,7 +22,7 @@ export const PERMISSION_ROUTES: Routes = [
       },
       // {
       //   path: ':id', // Ruta para ver un permiso específico
-      //   loadComponent: () => import('./features/view-permission/view-permission.component').then(m => m.ViewPermissionComponent)
+      //   loadComponent: () => import('./features/view-permission/view-permission.components').then(m => m.ViewPermissionComponent)
       // }
       // Aquí añadiremos list y view.
     ]
@@ -31,25 +31,25 @@ export const PERMISSION_ROUTES: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./pages/permission-tree-page/permission-tree-page')
+      import('./pages/permission-tree-pages/permission-tree-pages')
         .then(m => m.PermissionTreePage)
   },
   {
     path: 'create',
     loadComponent: () =>
-      import('./pages/permission-form-page/permission-form-page')
+      import('./pages/permission-form-pages/permission-form-pages')
         .then(m => m.PermissionFormPage)
   },
   {
     path: ':id/edit',
     loadComponent: () =>
-      import('./pages/permission-form-page/permission-form-page')
+      import('./pages/permission-form-pages/permission-form-pages')
         .then(m => m.PermissionFormPage)
   },
   {
     path: ':id',
     loadComponent: () =>
-      import('./pages/permission-detail-page/permission-detail-page')
+      import('./pages/permission-detail-pages/permission-detail-pages')
         .then(m => m.PermissionDetailPage)
   }*/
 ];

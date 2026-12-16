@@ -147,8 +147,8 @@ import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'shared-button',
-  templateUrl: './button.component.html',
-  styleUrl: './button.component.css'
+  templateUrl: './button.components.html',
+  styleUrl: './button.components.css'
 })
 export class ButtonComponent {
 

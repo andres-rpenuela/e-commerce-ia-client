@@ -1,38 +1,130 @@
 
+<!--<header-->
+<!--  class="relative overflow-hidden rounded-2xl border border-default-->
+<!--         bg-neutral-primary shadow-sm"-->
+<!--&gt;-->
+
+<!--  &lt;!&ndash; Indicador lateral de marca &ndash;&gt;-->
+<!--  <div class="absolute inset-y-0 left-0 w-1 bg-brand"></div>-->
+
+<!--  <div-->
+<!--    class="flex flex-col gap-5 p-5 pl-7-->
+<!--           sm:flex-row sm:items-center sm:justify-between-->
+<!--           sm:p-7 sm:pl-8"-->
+<!--  >-->
+
+<!--    &lt;!&ndash; Información de cabecera &ndash;&gt;-->
+<!--    <div class="flex min-w-0 items-center gap-4">-->
+
+<!--      &lt;!&ndash; Icono &ndash;&gt;-->
+<!--      <div-->
+<!--        class="flex size-12 shrink-0 items-center justify-center-->
+<!--               rounded-xl bg-brand/10 text-brand sm:size-14"-->
+<!--      >-->
+<!--        <i-->
+<!--          [class]="icon() + ' text-xl sm:text-2xl'"-->
+<!--          aria-hidden="true"-->
+<!--        ></i>-->
+<!--      </div>-->
+
+<!--      &lt;!&ndash; Título y descripción &ndash;&gt;-->
+<!--      <div class="min-w-0">-->
+
+<!--        <div class="flex flex-wrap items-center gap-2">-->
+
+<!--          <h1 class="text-xl font-bold tracking-tight text-heading sm:text-2xl">-->
+<!--            {{ title() }}-->
+<!--          </h1>-->
+
+<!--          @if (mode(); as currentMode) {-->
+<!--            @switch (currentMode) {-->
+<!--              @case (FormMode.SHOW) {-->
+<!--                <span class="badge badge-info badge-outline badge-sm">-->
+<!--                  {{ 'common.mode.view' | translate }}-->
+<!--                </span>-->
+<!--              }-->
+
+<!--              @case (FormMode.CREATE) {-->
+<!--                <span class="badge badge-success badge-outline badge-sm">-->
+<!--                  {{ 'common.mode.create' | translate }}-->
+<!--                </span>-->
+<!--              }-->
+
+<!--              @case (FormMode.EDIT) {-->
+<!--                <span class="badge badge-warning badge-outline badge-sm">-->
+<!--                  {{ 'common.mode.edit' | translate }}-->
+<!--                </span>-->
+<!--              }-->
+<!--            }-->
+<!--          }-->
+
+<!--        </div>-->
+
+<!--        @if (description()) {-->
+<!--          <p class="mt-1 break-words text-sm leading-relaxed text-body">-->
+<!--            {{ description() }}-->
+<!--          </p>-->
+<!--        }-->
+
+<!--      </div>-->
+
+<!--    </div>-->
+
+<!--    &lt;!&ndash; Acciones &ndash;&gt;-->
+<!--    @if (!loading()) {-->
+<!--      <div class="flex shrink-0 flex-wrap items-center gap-2">-->
+<!--        <ng-content select="[aclPageHeaderActions]" />-->
+<!--      </div>-->
+<!--    }-->
+
+<!--  </div>-->
+
+<!--</header>-->
 <header
   class="relative overflow-hidden rounded-2xl border border-default
          bg-neutral-primary shadow-sm"
 >
-
-  <!-- Indicador lateral de marca -->
+  <!-- Línea decorativa -->
   <div class="absolute inset-y-0 left-0 w-1 bg-brand"></div>
 
-  <div
-    class="flex flex-col gap-5 p-5 pl-7
-           sm:flex-row sm:items-center sm:justify-between
-           sm:p-7 sm:pl-8"
-  >
+  <div class="flex flex-col gap-5 p-5 pl-7 sm:p-7 sm:pl-8">
 
-    <!-- Información de cabecera -->
-    <div class="flex min-w-0 items-center gap-4">
+    <!-- Identificación: icono + título + modo -->
+    <div class="flex min-w-0 items-start gap-4">
 
-      <!-- Icono -->
+      <!-- Icono con contador -->
       <div
-        class="flex size-12 shrink-0 items-center justify-center
-               rounded-xl bg-brand/10 text-brand sm:size-14"
+        class="relative flex size-12 shrink-0 items-center justify-center
+               rounded-xl bg-brand/10 text-brand
+               sm:size-14"
       >
         <i
           [class]="icon() + ' text-xl sm:text-2xl'"
           aria-hidden="true"
         ></i>
+
+        @if (totalItems() > 0) {
+          <span
+            class="absolute -right-2 -top-2
+                   inline-flex min-w-6 h-6 items-center justify-center
+                   rounded-full border-2 border-neutral-primary
+                   bg-brand px-1.5
+                   text-xs font-bold text-white tabular-nums"
+            [attr.aria-label]="totalItems() + ' elementos'"
+          >
+            {{ totalItems() }}
+          </span>
+        }
       </div>
 
       <!-- Título y descripción -->
-      <div class="min-w-0">
+      <div class="min-w-0 flex-1">
 
         <div class="flex flex-wrap items-center gap-2">
-
-          <h1 class="text-xl font-bold tracking-tight text-heading sm:text-2xl">
+          <h1
+            class="break-words text-xl font-bold tracking-tight
+                   text-heading sm:text-2xl"
+          >
             {{ title() }}
           </h1>
 
@@ -57,7 +149,6 @@
               }
             }
           }
-
         </div>
 
         @if (description()) {
@@ -67,16 +158,18 @@
         }
 
       </div>
-
     </div>
 
-    <!-- Acciones -->
+    <!-- Acciones: debajo del título y descripción -->
     @if (!loading()) {
-      <div class="flex shrink-0 flex-wrap items-center gap-2">
+      <div
+        class="flex flex-wrap items-center gap-2
+               border-t border-default pt-4
+               sm:pl-[4.5rem]"
+      >
         <ng-content select="[aclPageHeaderActions]" />
       </div>
     }
 
   </div>
-
 </header>

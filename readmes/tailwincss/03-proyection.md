@@ -138,7 +138,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-panel',
   standalone: true,
-  templateUrl: './app-panel.component.html',
+  templateUrl: './app-panel.components.html',
 })
 export class AppPanelComponent {}
 ```
@@ -167,13 +167,13 @@ Ahora utilizamos nuestro componente desde otro componente.
 
 ```typescript
 import { Component } from '@angular/core';
-import { AppPanelComponent } from './app-panel.component';
+import { AppPanelComponent } from './app-panel.components';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [AppPanelComponent],
-  templateUrl: './app.component.html',
+  templateUrl: './app.components.html',
 })
 export class AppComponent {}
 ```
@@ -313,7 +313,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'shared-acl-panel',
   standalone: true,
-  templateUrl: './acl-panel.component.html',
+  templateUrl: './acl-panel.components.html',
 })
 export class AclPanelComponent {}
 ```
@@ -528,7 +528,7 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-user-card',
   standalone: true,
-  templateUrl: './user-card.component.html',
+  templateUrl: './user-card.components.html',
 })
 export class UserCardComponent {
 
@@ -578,7 +578,7 @@ import { Component, input, output } from '@angular/core';
 @Component({
   selector: 'app-user-card',
   standalone: true,
-  templateUrl: './user-card.component.html',
+  templateUrl: './user-card.components.html',
 })
 export class UserCardComponent {
 
@@ -812,7 +812,7 @@ import { NgTemplateOutlet } from '@angular/common';
   selector: 'app-dynamic-panel',
   standalone: true,
   imports: [NgTemplateOutlet],
-  templateUrl: './dynamic-panel.component.html',
+  templateUrl: './dynamic-panel.components.html',
 })
 export class DynamicPanelComponent {
 

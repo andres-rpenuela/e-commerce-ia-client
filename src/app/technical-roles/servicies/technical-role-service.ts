@@ -1,5 +1,4 @@
-
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, tap } from 'rxjs';
 
@@ -9,17 +8,13 @@ import { TechnicalRole, TechnicalRoleBasic } from '../models/technical-role.mode
 import { TechnicalRoleForm } from '../models/technical-role-edit-response.model';
 
 import {
-  CreateAndUpdateTechnicalRoleFormCache,
-  TechnicalRoleBasicCache,
-  TechnicalRoleCache,
-} from '@shared/caches/technical-role.cache';
-
-import {
-  CACHE_TTL,
-  STORAGE_TECHNICAL_ROLE_FORM_KEY,
+  STORAGE_FUNCTIONAL_ROLE_BASIC_LIST_KEY,
   STORAGE_TECHNICAL_ROLE_BASIC_LIST_KEY,
-  STORAGE_TECHNICAL_ROLE_KEY,
+  STORAGE_TECHNICAL_ROLE_FORM_KEY,
+  STORAGE_TECHNICAL_ROLE_KEY
 } from '@shared/contants/storage.data';
+import { StorageCacheService } from '@shared/caches/services/storage-cache.service';
+import { StorageCacheEntry } from '@shared/caches/models/storage-cache-entry.model';
 
 /**
  * Servicio encargado de gestionar las operaciones HTTP y la caché
@@ -57,6 +52,8 @@ export class TechnicalRoleService {
   /** URL base del recurso de roles técnicos. */
   private readonly apiUrl = `${environment.apiUrl}/technical-roles`;
 
+  /** Servicio compartido encargado de gestionar la caché en localStorage. */
+  private readonly storageCacheService = inject(StorageCacheService);
 
   // ============================================================
   // PUBLIC METHODS
@@ -223,7 +220,7 @@ export class TechnicalRoleService {
           this.updateTechnicalRoleBasicListCache(result.id, result.name);
 
           // Invalidar la caché del formulario de edición.
-          this.invalidateCacheByKey(
+          this.storageCacheService.invalidateCacheByKey(
             `${STORAGE_TECHNICAL_ROLE_FORM_KEY}_${id}`
           );
         })
@@ -243,7 +240,7 @@ export class TechnicalRoleService {
         console.debug('[TechnicalRole] Rol técnico creado:', result);
 
         // El listado básico debe obtenerse nuevamente del backend.
-        this.invalidateCacheByKey(STORAGE_TECHNICAL_ROLE_BASIC_LIST_KEY);
+        this.storageCacheService.invalidateCacheByKey(STORAGE_TECHNICAL_ROLE_BASIC_LIST_KEY);
       })
     );
   }
@@ -280,116 +277,6 @@ export class TechnicalRoleService {
       })
     );
   }
-
-
-  // ============================================================
-  // LOCAL STORAGE MANAGEMENT
-  // ============================================================
-
-  /**
-   * Elimina una entrada de localStorage mediante su clave.
-   *
-   * @param key clave de la entrada que se desea eliminar
-   * @returns void
-   * @since 1.0.0
-   */
-  private invalidateCacheByKey(key: string): void {
-    localStorage.removeItem(key);
-  }
-
-  /**
-   * Obtiene el contenido almacenado en localStorage mediante su clave.
-   *
-   * @param key clave de la entrada que se desea recuperar
-   * @returns contenido almacenado o null si no existe
-   * @since 1.0.0
-   */
-  private getCacheByKey(key: string): string | null {
-    return localStorage.getItem(key);
-  }
-
-  /**
-   * Recupera y valida una entrada de caché.
-   *
-   * <p>Comprueba que la entrada exista, que su estructura sea válida
-   * y que no haya superado el tiempo de vida configurado.</p>
-   *
-   * <p>Si la entrada está caducada o contiene datos corruptos,
-   * se elimina automáticamente de localStorage.</p>
-   *
-   * @param key clave de la entrada de caché
-   * @returns entrada de caché válida o null si no existe, ha caducado
-   *          o no puede recuperarse
-   * @since 1.0.0
-   */
-  private readCache<TCache extends {
-    data: unknown;
-    timestamp: number;
-  }>(key: string): TCache | null {
-
-    const cached = this.getCacheByKey(key);
-
-    if (cached === null) {
-      return null;
-    }
-
-    try {
-      const cache = JSON.parse(cached) as TCache;
-
-      const isValid =
-        cache !== null &&
-        typeof cache === 'object' &&
-        typeof cache.timestamp === 'number' &&
-        'data' in cache;
-
-      if (!isValid) {
-        this.invalidateCacheByKey(key);
-        return null;
-      }
-
-      const expired = Date.now() - cache.timestamp > CACHE_TTL;
-
-      if (expired) {
-        this.invalidateCacheByKey(key);
-        return null;
-      }
-
-      return cache;
-
-    } catch (error) {
-      console.debug(
-        `[TechnicalRole] Error al recuperar la caché "${key}":`,
-        error
-      );
-
-      this.invalidateCacheByKey(key);
-
-      return null;
-    }
-  }
-
-  /**
-   * Almacena datos en localStorage junto con su marca temporal.
-   *
-   * <p>La marca temporal permite comprobar posteriormente si la
-   * entrada ha superado el tiempo de vida configurado.</p>
-   *
-   * @param key clave de la entrada de caché
-   * @param data datos que se desean almacenar
-   * @returns void
-   * @since 1.0.0
-   */
-  private saveCache<T>(key: string, data: T): void {
-
-    const cache = {
-      data,
-      timestamp: Date.now()
-    };
-
-    localStorage.setItem(key, JSON.stringify(cache));
-  }
-
-
   // ============================================================
   // CACHE READ METHODS
   // ============================================================
@@ -402,9 +289,7 @@ export class TechnicalRoleService {
    */
   private getTechnicalRoleListFromCacheByKey(): TechnicalRoleBasic[] | null {
 
-    const key = STORAGE_TECHNICAL_ROLE_BASIC_LIST_KEY;
-
-    const cache = this.readCache<TechnicalRoleBasicCache>(key);
+    const cache : StorageCacheEntry<TechnicalRoleBasic[]> | null = this.storageCacheService.readCache<TechnicalRoleBasic[]>(STORAGE_TECHNICAL_ROLE_BASIC_LIST_KEY);
 
     return cache?.data ?? null;
   }
@@ -422,7 +307,7 @@ export class TechnicalRoleService {
 
     const key = `${STORAGE_TECHNICAL_ROLE_FORM_KEY}_${id}`;
 
-    const cache = this.readCache<CreateAndUpdateTechnicalRoleFormCache>(key);
+    const cache: StorageCacheEntry<TechnicalRoleForm> | null = this.storageCacheService.readCache<TechnicalRoleForm>(key);
 
     return cache?.data ?? null;
   }
@@ -438,7 +323,7 @@ export class TechnicalRoleService {
 
     const key = `${STORAGE_TECHNICAL_ROLE_KEY}_${id}`;
 
-    const cache = this.readCache<TechnicalRoleCache>(key);
+    const cache : StorageCacheEntry<TechnicalRole> | null = this.storageCacheService.readCache<TechnicalRole>(key);
 
     return cache?.data ?? null;
   }
@@ -459,7 +344,7 @@ export class TechnicalRoleService {
     technicalRoleBasicList: TechnicalRoleBasic[]
   ): void {
 
-    this.saveCache(
+    this.storageCacheService.saveCache(
       STORAGE_TECHNICAL_ROLE_BASIC_LIST_KEY,
       technicalRoleBasicList
     );
@@ -476,7 +361,7 @@ export class TechnicalRoleService {
 
     const key = `${STORAGE_TECHNICAL_ROLE_KEY}_${technicalRole.id}`;
 
-    this.saveCache(key, technicalRole);
+    this.storageCacheService.saveCache(key, technicalRole);
   }
 
   /**
@@ -499,7 +384,7 @@ export class TechnicalRoleService {
 
     const key = `${STORAGE_TECHNICAL_ROLE_FORM_KEY}_${technicalRoleForm.id}`;
 
-    this.saveCache(key, technicalRoleForm);
+    this.storageCacheService.saveCache(key, technicalRoleForm);
   }
 
 
@@ -567,9 +452,9 @@ export class TechnicalRoleService {
       );
     }
 
-    this.invalidateCacheByKey(`${STORAGE_TECHNICAL_ROLE_KEY}_${id}`);
+    this.storageCacheService.invalidateCacheByKey(`${STORAGE_TECHNICAL_ROLE_KEY}_${id}`);
 
-    this.invalidateCacheByKey(`${STORAGE_TECHNICAL_ROLE_FORM_KEY}_${id}`);
+    this.storageCacheService.invalidateCacheByKey(`${STORAGE_TECHNICAL_ROLE_FORM_KEY}_${id}`);
   }
 
 }

@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  selector: 'app-permissions-page',
+  selector: 'app-permissions-pages',
   templateUrl: './permission.page.html',
   styleUrls: ['./permission.page.css'],
   imports: [

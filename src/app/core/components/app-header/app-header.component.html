@@ -1,0 +1,86 @@
+<div class="flex h-16 items-center justify-between px-4 sm:px-6">
+
+  <!-- =================================================== -->
+  <!-- LEFT SECTION                                       -->
+  <!-- =================================================== -->
+
+  <div class="flex items-center gap-3">
+
+    <!-- Mobile menu -->
+    <button
+      type="button"
+      class="inline-flex size-10 items-center justify-center
+             rounded-xl text-body transition-colors
+             hover:bg-neutral-secondary lg:hidden"
+      (click)="toggleMobileSidebar.emit()"
+      aria-label="Abrir menú de navegación"
+    >
+      <i class="fa-solid fa-bars text-lg"></i>
+    </button>
+
+    <!-- Desktop sidebar toggle -->
+    <button
+      type="button"
+      class="hidden size-10 items-center justify-center
+             rounded-xl text-body transition-colors
+             hover:bg-neutral-secondary lg:inline-flex"
+      (click)="toggleSidebar.emit()"
+      [attr.aria-label]="sidebarExpanded()
+        ? 'Contraer menú lateral'
+        : 'Expandir menú lateral'"
+    >
+      <i
+        class="fa-solid"
+        [class.fa-angles-left]="sidebarExpanded()"
+        [class.fa-angles-right]="!sidebarExpanded()"
+      ></i>
+    </button>
+
+    <!-- Application brand -->
+    <div class="flex items-center gap-2">
+      <i class="fa-solid fa-shield-halved text-brand text-xl"></i>
+
+      <span class="font-semibold text-heading">
+        E-Commerce
+      </span>
+    </div>
+
+  </div>
+
+  <!-- =================================================== -->
+  <!-- RIGHT SECTION                                      -->
+  <!-- =================================================== -->
+
+  <div class="flex items-center gap-3">
+
+    <!-- Theme -->
+    <button
+      type="button"
+      class="size-10 rounded-xl text-body hover:bg-neutral-secondary"
+      aria-label="Cambiar tema"
+    >
+      <i class="fa-solid fa-moon"></i>
+    </button>
+
+    <!-- Notifications -->
+    <button
+      type="button"
+      class="size-10 rounded-xl text-body hover:bg-neutral-secondary"
+      aria-label="Notificaciones"
+    >
+      <i class="fa-solid fa-bell"></i>
+    </button>
+
+    <!-- User profile -->
+    <button
+      type="button"
+      class="flex size-10 items-center justify-center
+             rounded-full bg-neutral-secondary text-body"
+      aria-label="Perfil de usuario"
+    >
+      <i class="fa-solid fa-user"></i>
+    </button>
+
+  </div>
+
+</div>

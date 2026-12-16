@@ -115,9 +115,11 @@ export const ICON_SOLID  = {
   ELLIPSIS: 'fa-solid fa-ellipsis',                 // MORE OPTIONS
   HOUSE: 'fa-duotone fa-solid fa-house',            // HOUSE
   HASHTAG: 'fa-solid fa-hashtag',                   // #
+  CHEVRON_LEFT: 'fa-solid fa-chevron-left',         // <-
+
 } as const;
 
-
+export type IconFontAwesome = typeof ICON_SOLID[keyof typeof ICON_SOLID];
 /*
  * Example of use:
  *

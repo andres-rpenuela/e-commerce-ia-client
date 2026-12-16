@@ -352,7 +352,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
     this.fields.updateValueAndValidity();
   }
 
-  // Form helpers
+  // Form services
   private createFieldGroup(field: FIELD): TranslationFieldInputForm {
     const group = this.fb.group({
       field: [field, Validators.required],

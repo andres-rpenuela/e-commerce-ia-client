@@ -221,7 +221,7 @@ Ejemplo utilizando `inject()`:
 
 ```ts
 import { inject } from '@angular/core';
-import { HttpErrorHandlerService } from '@shared/services/http-error-handler/http-error-handler.service';
+import { HttpErrorHandlerService } from '@shared/services/http-error-handler/http-error-handler.services';
 
 export class TechnicalRoleListComponent {
 

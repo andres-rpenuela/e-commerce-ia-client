@@ -1,22 +1,95 @@
-<div class="min-h-screen">
-  <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-    <!-- Cabecera global -->
+<div class="flex min-h-screen flex-col bg-neutral-primary">
+
+  <!-- =================================================== -->
+  <!-- APPLICATION HEADER                                  -->
+  <!-- =================================================== -->
+
+  <header class="z-40 shrink-0 border-b border-default bg-neutral-primary">
+    <app-header
+      [sidebarExpanded]="sidebarExpanded()"
+      (toggleSidebar)="toggleSidebar()"
+      (toggleMobileSidebar)="toggleMobileSidebar()"
+    />
   </header>
 
-  <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-    <router-outlet />
-  </main>
+  <!-- =================================================== -->
+  <!-- APPLICATION BODY                                    -->
+  <!-- =================================================== -->
 
-  <!-- debug loading -->
-<!--  <button-->
-<!--    class="fixed bottom-5 right-5 z-[200] rounded-lg bg-blue-600-->
-<!--         px-4 py-2 text-white hover:bg-blue-700"-->
-<!--    (click)="testLoading()"-->
-<!--  >-->
-<!--    Probar Loading-->
-<!--  </button>-->
+  <div class="relative flex flex-1 min-h-0">
 
-  <!-- para que este disponible en cualquier componente -->
-  <shared-toast></shared-toast>
-  <shared-loading-modal/>
+    <!-- ================================================= -->
+    <!-- DESKTOP SIDEBAR                                   -->
+    <!-- ================================================= -->
+
+    <aside
+      class="hidden shrink-0 border-r border-default
+             bg-neutral-primary transition-[width] duration-300 ease-in-out
+             lg:block"
+      [class.w-64]="sidebarExpanded()"
+      [class.w-20]="!sidebarExpanded()"
+    >
+      <app-sidebar
+        [expanded]="sidebarExpanded()"
+      />
+    </aside>
+
+    <!-- ================================================= -->
+    <!-- MOBILE BACKDROP                                   -->
+    <!-- ================================================= -->
+
+    @if (mobileSidebarOpen()) {
+      <div
+        class="fixed inset-0 z-40 bg-black/50 lg:hidden"
+        (click)="closeMobileSidebar()"
+        aria-hidden="true"
+      ></div>
+    }
+
+    <!-- ================================================= -->
+    <!-- MOBILE SIDEBAR                                    -->
+    <!-- ================================================= -->
+
+    <aside
+      class="fixed inset-y-0 left-0 z-50 w-72
+             border-r border-default bg-neutral-primary
+             shadow-xl transition-transform duration-300 ease-in-out
+             lg:hidden"
+      [class.translate-x-0]="mobileSidebarOpen()"
+      [class.-translate-x-full]="!mobileSidebarOpen()"
+      [attr.aria-hidden]="!mobileSidebarOpen()"
+    >
+      <app-sidebar
+        [expanded]="true"
+        [mobile]="true"
+        (navigate)="closeMobileSidebar()"
+      />
+    </aside>
+
+    <!-- ================================================= -->
+    <!-- MAIN CONTENT                                      -->
+    <!-- ================================================= -->
+
+    <main class="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <router-outlet />
+    </main>
+
+  </div>
+
+  <!-- =================================================== -->
+  <!-- APPLICATION FOOTER                                  -->
+  <!-- =================================================== -->
+
+  <footer class="shrink-0 border-t border-default bg-neutral-primary">
+<!--    <app-footer />-->
+  </footer>
+
+  <!-- =================================================== -->
+  <!-- GLOBAL COMPONENTS                                   -->
+  <!-- =================================================== -->
+
+  <shared-toast />
+
+  <shared-loading-modal />
+
 </div>
