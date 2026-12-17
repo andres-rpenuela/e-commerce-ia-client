@@ -53,14 +53,35 @@
 
   <div class="flex items-center gap-3">
 
+
     <!-- Theme -->
     <button
       type="button"
-      class="size-10 rounded-xl text-body hover:bg-neutral-secondary"
-      aria-label="Cambiar tema"
+      class="inline-flex size-10 items-center justify-center
+         rounded-xl text-body transition-colors
+         hover:bg-neutral-secondary
+         focus-visible:outline-2
+         focus-visible:outline-offset-2
+         focus-visible:outline-brand"
+      (click)="themeService.toggleTheme()"
+      [attr.aria-label]="
+    themeService.isDark()
+      ? 'Activar tema claro'
+      : 'Activar tema oscuro'
+  "
+      [attr.title]="
+    themeService.isDark()
+      ? 'Cambiar a modo claro'
+      : 'Cambiar a modo oscuro'
+  "
     >
-      <i class="fa-solid fa-moon"></i>
+      @if (themeService.isDark()) {
+        <i class="fa-solid fa-sun text-lg" aria-hidden="true"></i>
+      } @else {
+        <i class="fa-solid fa-moon text-lg" aria-hidden="true"></i>
+      }
     </button>
+
 
     <!-- Notifications -->
     <button
