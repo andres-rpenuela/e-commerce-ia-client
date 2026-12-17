@@ -1,0 +1,192 @@
+
+<footer
+  class="w-full min-w-0 rounded-2xl
+         border border-default bg-neutral-secondary/30
+         p-3 sm:p-4 lg:p-5"
+>
+  <!-- ================================================= -->
+  <!-- PAGINATION CONTENT                                -->
+  <!-- ================================================= -->
+
+  <div
+    class="flex min-w-0 flex-col gap-5
+           xl:flex-row xl:items-center xl:justify-between"
+  >
+
+    <!-- ================================================= -->
+    <!-- RECORD INFORMATION                                -->
+    <!-- ================================================= -->
+
+    <div
+      class="flex min-w-0 flex-col gap-4
+             sm:flex-row sm:flex-wrap
+             sm:items-center sm:justify-between
+             xl:flex-1 xl:justify-start xl:gap-6"
+    >
+
+      <!-- Showing records -->
+
+      <p class="text-sm text-body">
+        {{ 'common.pagination.showing' | translate }}
+
+        <span class="font-semibold tabular-nums text-heading">
+          {{ firstItem() }}
+        </span>
+
+        <span class="px-0.5">-</span>
+
+        <span class="font-semibold tabular-nums text-heading">
+          {{ lastItem() }}
+        </span>
+
+        <span class="text-muted">
+          {{ 'common.pagination.of' | translate }}
+        </span>
+
+        <span class="font-semibold tabular-nums text-heading">
+          {{ totalItems() }}
+        </span>
+      </p>
+
+      <!-- Page size -->
+
+      <div class="flex items-center gap-3">
+        <label
+          for="pagination-page-size"
+          class="whitespace-nowrap text-sm text-muted"
+        >
+          {{ 'common.pagination.items-per-page' | translate }}
+        </label>
+
+        <select
+          id="pagination-page-size"
+          class="select select-sm h-9 min-h-9 w-20
+                 rounded-lg border border-default-medium
+                 bg-neutral-secondary-medium text-heading
+                 focus:border-brand focus:outline-none"
+          [disabled]="loading()"
+          (change)="onPageSizeChange(+$any($event.target).value)"
+        >
+          @for (size of pageSizeOptions(); track size) {
+            <option
+              [value]="size"
+              [selected]="size === pageSize()"
+            >
+              {{ size }}
+            </option>
+          }
+        </select>
+      </div>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- PAGE NAVIGATION                                   -->
+    <!-- ================================================= -->
+
+    <nav
+      class="flex min-w-0 w-full items-center justify-between gap-1
+             border-t border-default pt-4
+             sm:justify-center sm:gap-2
+             xl:w-auto xl:shrink-0
+             xl:justify-end xl:border-t-0 xl:pt-0"
+      aria-label="Pagination"
+    >
+
+      <!-- Previous page -->
+
+      <button
+        type="button"
+        class="inline-flex h-9 shrink-0 items-center justify-center
+               rounded-lg border border-default-medium
+               bg-neutral-secondary-medium px-2.5 sm:px-3
+               text-sm font-medium text-body shadow-xs
+               hover:bg-neutral-tertiary-medium hover:text-heading
+               focus:z-10 focus:outline-none focus:ring-2
+               focus:ring-brand
+               disabled:cursor-not-allowed disabled:opacity-40"
+        [disabled]="!hasPrevious() || loading()"
+        (click)="onPrevious()"
+        [attr.aria-label]="'common.pagination.previous' | translate"
+      >
+        <span class="hidden sm:inline">
+          {{ 'common.pagination.previous' | translate }}
+        </span>
+
+        <span class="sm:hidden" aria-hidden="true">‹</span>
+      </button>
+
+      <!-- Page numbers -->
+
+      <ul class="flex min-w-0 items-center text-sm">
+        @for (item of paginationItems(); track $index) {
+
+          @if (item.type === 'page') {
+            <li>
+              <button
+                type="button"
+                class="flex h-9 min-w-9 items-center justify-center
+                       border border-default-medium px-2
+                       text-sm font-medium shadow-xs
+                       focus:z-10 focus:outline-none focus:ring-2
+                       focus:ring-brand
+                       disabled:cursor-not-allowed disabled:opacity-40"
+                [class.bg-neutral-tertiary-medium]="item.value === currentPage() + 1"
+                [class.text-fg-brand]="item.value === currentPage() + 1"
+                [class.font-semibold]="item.value === currentPage() + 1"
+                [class.bg-neutral-secondary-medium]="item.value !== currentPage() + 1"
+                [class.text-body]="item.value !== currentPage() + 1"
+                [class.hover:bg-neutral-tertiary-medium]="item.value !== currentPage() + 1"
+                [class.hover:text-heading]="item.value !== currentPage() + 1"
+                [disabled]="loading() || item.value === currentPage() + 1"
+                [attr.aria-current]="item.value === currentPage() + 1 ? 'page' : null"
+                [attr.aria-label]="'common.pagination.page' | translate"
+                (click)="onPageChange(item.value - 1)"
+              >
+                {{ item.value }}
+              </button>
+            </li>
+          } @else {
+            <li>
+              <span
+                class="flex h-9 min-w-8 items-center justify-center
+                       border border-default-medium
+                       bg-neutral-secondary-medium
+                       text-sm text-muted"
+                aria-hidden="true"
+              >
+                …
+              </span>
+            </li>
+          }
+
+        }
+      </ul>
+
+      <!-- Next page -->
+
+      <button
+        type="button"
+        class="inline-flex h-9 shrink-0 items-center justify-center
+               rounded-lg border border-default-medium
+               bg-neutral-secondary-medium px-2.5 sm:px-3
+               text-sm font-medium text-body shadow-xs
+               hover:bg-neutral-tertiary-medium hover:text-heading
+               focus:z-10 focus:outline-none focus:ring-2
+               focus:ring-brand
+               disabled:cursor-not-allowed disabled:opacity-40"
+        [disabled]="!hasNext() || loading()"
+        (click)="onNext()"
+        [attr.aria-label]="'common.pagination.next' | translate"
+      >
+        <span class="hidden sm:inline">
+          {{ 'common.pagination.next' | translate }}
+        </span>
+
+        <span class="sm:hidden" aria-hidden="true">›</span>
+      </button>
+
+    </nav>
+
+  </div>
+</footer>

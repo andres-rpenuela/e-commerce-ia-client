@@ -1,5 +1,5 @@
 import { Injectable, signal, WritableSignal } from '@angular/core';
-import { PageHeader, PageHeaderAction } from '../models/page-header.model';
+import { PageHeader, PageHeaderAction } from '../../models/page-header.model';
 import { Subject } from 'rxjs';
 
 /**

@@ -19,7 +19,7 @@ import { FunctionalRoleService } from '../../servicies/functional-role-service';
 import { FunctionalRoleBasic } from '../../models/functional-role.model';
 
 import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/http-error-handler.service';
-import { PageHeaderService } from '@shared/servicies/page-header-service';
+import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
 
 import { PageResponse } from '@shared/models/page-response.model';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
@@ -29,6 +29,8 @@ import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 
 import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-page-header.component';
 import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
+import { PaginationComponent } from '@shared/components/pagination/pagination.component';
+import { PaginationService } from '@shared/servicies/pagination/pagination';
 
 /**
  * Componente encargado de mostrar y gestionar el listado
@@ -47,17 +49,11 @@ import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
 @Component({
   selector: 'functional-rol-list',
   standalone: true,
-  imports: [
-    TranslatePipe,
-    AclPageHeaderComponent,
-    SpinnerComponent,
-    JsonPipe
-  ],
+  imports: [TranslatePipe, AclPageHeaderComponent, SpinnerComponent, JsonPipe, PaginationComponent],
   templateUrl: './functional-role-list.component.html',
-  styleUrl: './functional-role-list.component.css'
+  styleUrl: './functional-role-list.component.css',
 })
 export default class FunctionalRoleListComponent implements OnInit {
-
   // ============================================================
   // DEPENDENCIES
   // ============================================================
@@ -68,6 +64,9 @@ export default class FunctionalRoleListComponent implements OnInit {
   /** Servicio encargado de gestionar la información de la cabecera. */
   protected readonly pageHeaderService = inject(PageHeaderService);
 
+  /** Servicio para la gestion de paginacion */
+  private readonly paginationService = inject(PaginationService);
+
   /** Servicio compartido encargado de gestionar los errores HTTP. */
   private readonly httpErrorHandler = inject(HttpErrorHandlerService);
 
@@ -76,7 +75,6 @@ export default class FunctionalRoleListComponent implements OnInit {
 
   /** Referencia utilizada para gestionar la destrucción del componente. */
   private readonly destroyRef = inject(DestroyRef);
-
 
   // ============================================================
   // STATE
@@ -106,7 +104,6 @@ export default class FunctionalRoleListComponent implements OnInit {
   /** Indica si existe una petición HTTP en curso. */
   readonly loading = signal<boolean>(false);
 
-
   // ============================================================
   // CONSTANTS
   // ============================================================
@@ -125,7 +122,6 @@ export default class FunctionalRoleListComponent implements OnInit {
 
   /** Tamaños de página habituales disponibles para el usuario. */
   private readonly DEFAULT_PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100];
-
 
   // ============================================================
   // COMPUTED
@@ -149,8 +145,9 @@ export default class FunctionalRoleListComponent implements OnInit {
     const total = this.totalItems();
     const currentSize = this.pageSize();
 
-    const options = this.DEFAULT_PAGE_SIZE_OPTIONS
-      .filter(size => size <= this.MAX_PAGE_SIZE && size < total);
+    const options = this.DEFAULT_PAGE_SIZE_OPTIONS.filter(
+      (size) => size <= this.MAX_PAGE_SIZE && size < total,
+    );
 
     if (total > 0 && total <= this.MAX_PAGE_SIZE) {
       options.push(total);
@@ -158,8 +155,7 @@ export default class FunctionalRoleListComponent implements OnInit {
 
     options.push(currentSize);
 
-    return [...new Set(options)]
-      .sort((a, b) => a - b);
+    return [...new Set(options)].sort((a, b) => a - b);
   });
 
   /**
@@ -168,9 +164,7 @@ export default class FunctionalRoleListComponent implements OnInit {
    * <p>Si no existen registros, devuelve 0.</p>
    */
   readonly firstItem = computed(() =>
-    this.totalItems() === 0
-      ? 0
-      : this.currentPage() * this.pageSize() + 1
+    this.totalItems() === 0 ? 0 : this.currentPage() * this.pageSize() + 1,
   );
 
   /**
@@ -179,19 +173,14 @@ export default class FunctionalRoleListComponent implements OnInit {
    * <p>El resultado nunca supera el número total de registros.</p>
    */
   readonly lastItem = computed(() =>
-    Math.min(
-      (this.currentPage() + 1) * this.pageSize(),
-      this.totalItems()
-    )
+    Math.min((this.currentPage() + 1) * this.pageSize(), this.totalItems()),
   );
-
 
   // ============================================================
   // CONSTRUCTOR
   // ============================================================
 
   constructor() {
-
     /**
      * Sincroniza los datos de paginación y el estado de carga
      * con la cabecera compartida.
@@ -216,18 +205,17 @@ export default class FunctionalRoleListComponent implements OnInit {
             label: 'common.actions.create',
             icon: ICON_SOLID.PLUS,
             route: '/functional-role/create',
-            variant: 'primary'
+            variant: 'primary',
           },
           {
             type: PageHeaderActionType.REFRESH,
             label: 'common.actions.refresh',
             route: '/functional-role/list',
-            variant: 'outline'
-          }
-        ]
+            variant: 'outline',
+          },
+        ],
       });
     });
-
 
     /**
      * Escucha las acciones emitidas desde la cabecera compartida.
@@ -237,10 +225,8 @@ export default class FunctionalRoleListComponent implements OnInit {
      */
     this.pageHeaderService.actionTriggered$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(action => {
-
+      .subscribe((action) => {
         switch (action.type) {
-
           case PageHeaderActionType.REFRESH:
             this.loadFunctionalRoles(true);
             break;
@@ -251,7 +237,6 @@ export default class FunctionalRoleListComponent implements OnInit {
         }
       });
 
-
     /**
      * Limpia la información de la cabecera cuando se destruye
      * el componente.
@@ -260,7 +245,6 @@ export default class FunctionalRoleListComponent implements OnInit {
       this.pageHeaderService.clear();
     });
   }
-
 
   // ============================================================
   // LIFECYCLE
@@ -300,7 +284,7 @@ export default class FunctionalRoleListComponent implements OnInit {
     this.router.navigate(['/functional-role/edit', id]);
   }
 
-  onDelete(id: number): void{
+  onDelete(id: number): void {
     // TODO
   }
   // ============================================================
@@ -317,47 +301,28 @@ export default class FunctionalRoleListComponent implements OnInit {
     this.router.navigate(['/functional-role/create']);
   }
 
-
   // ============================================================
   // PAGINATION
   // ============================================================
 
   /**
-   * Carga la página anterior.
+   * Cambia a la página solicitada desde el componente de paginación.
    *
-   * <p>La operación solamente se ejecuta cuando existe una página
-   * anterior y no hay otra petición en curso.</p>
-   *
-   * @returns void
-   * @since 1.0.0
+   * @param page Índice de la página de destino (base cero).
    */
-  protected previousPage(): void {
-    if (!this.hasPrevious() || this.loading()) {
+  protected changePage(page: number): void {
+    if (
+      !this.paginationService.canChangePage(
+        page,
+        this.currentPage(),
+        this.totalPages(),
+        this.loading()
+      )
+    ) {
       return;
     }
 
-    this.currentPage.update(page => page - 1);
-
-    this.loadFunctionalRoles();
-  }
-
-
-  /**
-   * Carga la página siguiente.
-   *
-   * <p>La operación solamente se ejecuta cuando existe una página
-   * siguiente y no hay otra petición en curso.</p>
-   *
-   * @returns void
-   * @since 1.0.0
-   */
-  protected nextPage(): void {
-    if (!this.hasNext() || this.loading()) {
-      return;
-    }
-
-    this.currentPage.update(page => page + 1);
-
+    this.currentPage.set(page);
     this.loadFunctionalRoles();
   }
 
@@ -365,19 +330,18 @@ export default class FunctionalRoleListComponent implements OnInit {
   /**
    * Actualiza el tamaño de página seleccionado.
    *
-   * <p>Al modificar el tamaño de página se vuelve a la primera
-   * página, ya que el número total de páginas puede cambiar.</p>
+   * Al modificar el tamaño, se vuelve a la primera página.
    *
-   * @param size evento generado por el selector de tamaño de página
-   * @returns void
-   * @since 1.0.0
+   * @param size Nuevo tamaño de página.
    */
   protected changePageSize(size: number): void {
-    if (!Number.isInteger(size) || size < 1 || size > 100) {
-      return;
-    }
-
-    if (this.pageSize() === size) {
+    if (
+      !this.paginationService.canChangePageSize(
+        size,
+        this.pageSize(),
+        this.loading()
+      )
+    ) {
       return;
     }
 
@@ -386,7 +350,6 @@ export default class FunctionalRoleListComponent implements OnInit {
 
     this.loadFunctionalRoles();
   }
-
 
   // ============================================================
   // PRIVATE METHODS
@@ -407,7 +370,6 @@ export default class FunctionalRoleListComponent implements OnInit {
    * @since 1.0.0
    */
   private loadFunctionalRoles(forceRefresh: boolean = false): void {
-
     // Evitar solicitudes simultáneas desde el componente.
     if (this.loading()) {
       return;
@@ -416,16 +378,9 @@ export default class FunctionalRoleListComponent implements OnInit {
     this.loading.set(true);
 
     this.functionalRoleService
-      .findAllFunctionalRoleBasic(
-        forceRefresh,
-        this.currentPage(),
-        this.pageSize()
-      )
-      .pipe(
-        finalize(() => this.loading.set(false))
-      )
+      .findAllFunctionalRoleBasic(forceRefresh, this.currentPage(), this.pageSize())
+      .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-
         /**
          * Actualiza el listado y los metadatos de paginación
          * con la respuesta recibida del backend.
@@ -436,7 +391,7 @@ export default class FunctionalRoleListComponent implements OnInit {
             responseSize: response.size,
             contentLength: response.content.length,
             totalElements: response.totalElements,
-            totalPages: response.totalPages
+            totalPages: response.totalPages,
           });
 
           // Actualizar los elementos de la página actual.
@@ -462,10 +417,10 @@ export default class FunctionalRoleListComponent implements OnInit {
               path: ['/error'],
               title: 'Error al cargar roles funcionales',
               message:
-                'Se ha producido un error al intentar cargar el listado de roles funcionales. Por favor, inténtelo de nuevo más tarde.'
-            }
+                'Se ha producido un error al intentar cargar el listado de roles funcionales. Por favor, inténtelo de nuevo más tarde.',
+            },
           });
-        }
+        },
       });
   }
 }
