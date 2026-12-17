@@ -1,10 +1,14 @@
 /*
  * ============================================================
  * BUTTON SYSTEM
- * Tailwind CSS 4
+ * Tailwind CSS 4 + DaisyUI
  * ============================================================
  *
  * Clases globales para los botones de la aplicación.
+ *
+ * Las clases utilizan los tokens definidos en:
+ * - theme.css: colores neutros y semánticos.
+ * - palette.css: colores de marca según la paleta activa.
  *
  * Importar desde src/styles.css:
  *
@@ -27,19 +31,24 @@
     focus-visible:outline-none
     focus-visible:ring-2 focus-visible:ring-offset-2
     focus-visible:ring-offset-neutral-primary
-    disabled:pointer-events-none disabled:opacity-50;
+    disabled:pointer-events-none disabled:cursor-not-allowed
+    disabled:opacity-50;
   }
 
   /* ==========================================================
      BUTTON VARIANTS
      ========================================================== */
 
+  /* Primary */
+
   .button-primary {
-    @apply bg-brand text-white
+    @apply bg-brand text-brand-contrast
     hover:bg-brand-hover
     active:bg-brand-active
     focus-visible:ring-brand;
   }
+
+  /* Secondary */
 
   .button-secondary {
     @apply border border-default
@@ -49,19 +58,27 @@
     focus-visible:ring-brand;
   }
 
+  /* Success */
+
   .button-success {
-    @apply bg-success text-white
+    @apply border border-transparent
+    bg-success text-success-contrast
     hover:brightness-95
     active:brightness-90
     focus-visible:ring-success;
   }
 
+  /* Danger */
+
   .button-danger {
-    @apply bg-danger text-white
+    @apply border border-transparent
+    bg-danger text-danger-contrast
     hover:brightness-95
     active:brightness-90
     focus-visible:ring-danger;
   }
+
+  /* Ghost */
 
   .button-ghost {
     @apply bg-transparent text-body
@@ -101,8 +118,6 @@
   .button .button-svg svg {
     @apply size-5 shrink-0;
     display: block;
-    width: 29px;
-    height: 29px;
   }
 
   /* ==========================================================
@@ -130,8 +145,10 @@
     left-1/2 top-full z-50 mt-2
     -translate-x-1/2 translate-y-1
     whitespace-nowrap rounded-md
-    bg-slate-900 px-2.5 py-1.5
-    text-xs font-medium text-white
+    border border-default
+    bg-neutral-primary
+    px-2.5 py-1.5
+    text-xs font-medium text-heading
     opacity-0 shadow-lg
     transition-all duration-200;
   }

@@ -1,0 +1,236 @@
+
+/*
+ * ============================================================
+ * PALETTE SYSTEM
+ * Tailwind CSS 4
+ * ============================================================
+ *
+ * Las paletas modifican exclusivamente los colores de marca.
+ *
+ * Los colores neutros y semánticos permanecen en theme.css.
+ *
+ * El modo visual se controla mediante:
+ * - Light: html[data-palette]
+ * - Dark:  html.dark[data-palette]
+ *
+ * Variables gestionadas:
+ *
+ *  --theme-brand
+ *  --theme-brand-hover
+ *  --theme-brand-active
+ *  --theme-brand-medium
+ *  --theme-brand-text
+ *  --theme-brand-contrast
+ *
+ * ============================================================
+ */
+
+
+/* ============================================================
+ * 1. BLUE PALETTE
+ * ============================================================
+ *
+ * Identidad: Electric Blue
+ * Estilo: tecnológico, moderno y profesional.
+ *
+ * ============================================================
+ */
+
+/* LIGHT */
+
+html[data-palette="blue"] {
+  --theme-brand: #0027cc;
+  --theme-brand-hover: #001fa8;
+  --theme-brand-active: #00177f;
+  --theme-brand-medium: #e8edff;
+
+  --theme-brand-text: #0027cc;
+  --theme-brand-contrast: #ffffff;
+}
+
+/* DARK */
+
+html.dark[data-palette="blue"] {
+  --theme-brand: #7087ff;
+  --theme-brand-hover: #91a5ff;
+  --theme-brand-active: #526fff;
+  --theme-brand-medium: #26365f;
+
+  --theme-brand-text: #91a9ff;
+  --theme-brand-contrast: #0f172a;
+}
+
+
+/* ============================================================
+ * 2. INDIGO PALETTE
+ * ============================================================
+ *
+ * Identidad: Royal Indigo
+ * Estilo: elegante, equilibrado y corporativo.
+ *
+ * ============================================================
+ */
+
+/* LIGHT */
+
+html[data-palette="indigo"] {
+  --theme-brand: #4338ca;
+  --theme-brand-hover: #3730a3;
+  --theme-brand-active: #312e81;
+  --theme-brand-medium: #e0e7ff;
+
+  --theme-brand-text: #4338ca;
+  --theme-brand-contrast: #ffffff;
+}
+
+/* DARK */
+
+html.dark[data-palette="indigo"] {
+  --theme-brand: #818cf8;
+  --theme-brand-hover: #a5b4fc;
+  --theme-brand-active: #6366f1;
+  --theme-brand-medium: #312e81;
+
+  --theme-brand-text: #a5b4fc;
+  --theme-brand-contrast: #0f172a;
+}
+
+
+/* ============================================================
+ * 3. VIOLET PALETTE
+ * ============================================================
+ *
+ * Identidad: Electric Violet
+ * Estilo: creativo, sofisticado y contemporáneo.
+ *
+ * ============================================================
+ */
+
+/* LIGHT */
+
+html[data-palette="violet"] {
+  --theme-brand: #6d28d9;
+  --theme-brand-hover: #5b21b6;
+  --theme-brand-active: #4c1d95;
+  --theme-brand-medium: #ede9fe;
+
+  --theme-brand-text: #6d28d9;
+  --theme-brand-contrast: #ffffff;
+}
+
+/* DARK */
+
+html.dark[data-palette="violet"] {
+  --theme-brand: #a78bfa;
+  --theme-brand-hover: #c4b5fd;
+  --theme-brand-active: #8b5cf6;
+  --theme-brand-medium: #3b246f;
+
+  --theme-brand-text: #c4b5fd;
+  --theme-brand-contrast: #0f172a;
+}
+
+
+/* ============================================================
+ * 4. EMERALD PALETTE
+ * ============================================================
+ *
+ * Identidad: Modern Emerald
+ * Estilo: natural, equilibrado y profesional.
+ *
+ * ============================================================
+ */
+
+/* LIGHT */
+
+html[data-palette="emerald"] {
+  --theme-brand: #047857;
+  --theme-brand-hover: #065f46;
+  --theme-brand-active: #064e3b;
+  --theme-brand-medium: #d1fae5;
+
+  --theme-brand-text: #047857;
+  --theme-brand-contrast: #ffffff;
+}
+
+/* DARK */
+
+html.dark[data-palette="emerald"] {
+  --theme-brand: #34d399;
+  --theme-brand-hover: #6ee7b7;
+  --theme-brand-active: #10b981;
+  --theme-brand-medium: #164e3b;
+
+  --theme-brand-text: #6ee7b7;
+  --theme-brand-contrast: #0f172a;
+}
+
+
+/* ============================================================
+ * 5. AMBER PALETTE
+ * ============================================================
+ *
+ * Identidad: Golden Amber
+ * Estilo: cálido, energético y distinguido.
+ *
+ * ============================================================
+ */
+
+/* LIGHT */
+
+html[data-palette="amber"] {
+  --theme-brand: #92400e;
+  --theme-brand-hover: #78350f;
+  --theme-brand-active: #451a03;
+  --theme-brand-medium: #fef3c7;
+
+  --theme-brand-text: #92400e;
+  --theme-brand-contrast: #ffffff;
+}
+
+/* DARK */
+
+html.dark[data-palette="amber"] {
+  --theme-brand: #fbbf24;
+  --theme-brand-hover: #fcd34d;
+  --theme-brand-active: #f59e0b;
+  --theme-brand-medium: #713f12;
+
+  --theme-brand-text: #fcd34d;
+  --theme-brand-contrast: #0f172a;
+}
+
+
+/* ============================================================
+ * 6. ROSE PALETTE
+ * ============================================================
+ *
+ * Identidad: Modern Rose
+ * Estilo: elegante, expresivo y moderno.
+ *
+ * ============================================================
+ */
+
+/* LIGHT */
+
+html[data-palette="rose"] {
+  --theme-brand: #be185d;
+  --theme-brand-hover: #9d174d;
+  --theme-brand-active: #831843;
+  --theme-brand-medium: #fce7f3;
+
+  --theme-brand-text: #be185d;
+  --theme-brand-contrast: #ffffff;
+}
+
+/* DARK */
+
+html.dark[data-palette="rose"] {
+  --theme-brand: #f472b6;
+  --theme-brand-hover: #f9a8d4;
+  --theme-brand-active: #ec4899;
+  --theme-brand-medium: #831843;
+
+  --theme-brand-text: #f9a8d4;
+  --theme-brand-contrast: #0f172a;
+}

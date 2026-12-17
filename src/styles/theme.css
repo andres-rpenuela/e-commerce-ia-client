@@ -5,167 +5,362 @@
  * Tailwind CSS 4 + DaisyUI
  * ============================================================
  *
- * Los colores se centralizan en variables CSS.
+ * Sistema centralizado de colores de la aplicación.
+ *
+ * Responsabilidades:
+ *
+ * - Definir los colores neutros de la interfaz.
+ * - Definir los colores de texto y bordes.
+ * - Definir los colores semánticos.
+ * - Definir los colores de marca predeterminados.
+ * - Proporcionar tokens compatibles con Tailwind CSS 4.
+ * - Proporcionar variables compatibles con DaisyUI.
+ *
  * El tema se controla mediante la clase .dark en <html>.
  *
- * Tailwind y DaisyUI consumen las mismas variables.
+ * La paleta de marca puede sobrescribirse desde palette.css
+ * mediante el atributo data-palette.
+ *
+ * ============================================================
  */
+
 
 /* ============================================================
  * 1. TAILWIND THEME TOKENS
  * ============================================================
+ *
+ * Registra las variables CSS como utilidades de Tailwind.
+ *
+ * Ejemplos:
+ *
+ * bg-neutral-primary
+ * bg-neutral-secondary
+ * text-heading
+ * text-body
+ * text-muted
+ * border-default
+ * bg-brand
+ * text-brand-contrast
+ * bg-success
+ * text-success-contrast
+ * bg-danger
+ * text-danger-contrast
+ *
+ * ============================================================
  */
 
 @theme inline {
-  /* Backgrounds */
+
+  /* ----------------------------------------------------------
+   * BACKGROUNDS
+   * ---------------------------------------------------------- */
+
   --color-neutral-primary: var(--theme-neutral-primary);
   --color-neutral-secondary: var(--theme-neutral-secondary);
   --color-neutral-tertiary: var(--theme-neutral-tertiary);
 
-  /* Text */
+
+  /* ----------------------------------------------------------
+   * TEXT
+   * ---------------------------------------------------------- */
+
   --color-heading: var(--theme-heading);
   --color-body: var(--theme-body);
   --color-muted: var(--theme-muted);
 
-  /* Borders */
+
+  /* ----------------------------------------------------------
+   * BORDERS
+   * ---------------------------------------------------------- */
+
   --color-default: var(--theme-border);
 
-  /* Brand */
+
+  /* ----------------------------------------------------------
+   * BRAND
+   * ---------------------------------------------------------- */
+
   --color-brand: var(--theme-brand);
+  --color-brand-text: var(--theme-brand-text);
   --color-brand-hover: var(--theme-brand-hover);
   --color-brand-active: var(--theme-brand-active);
   --color-brand-medium: var(--theme-brand-medium);
+  --color-brand-contrast: var(--theme-brand-contrast);
 
-  /* Semantic */
+  /* ----------------------------------------------------------
+   * SEMANTIC COLORS
+   * ---------------------------------------------------------- */
+
   --color-success: var(--theme-success);
+  --color-success-contrast: var(--theme-success-contrast);
+
   --color-danger: var(--theme-danger);
+  --color-danger-contrast: var(--theme-danger-contrast);
+
   --color-warning: var(--theme-warning);
+  --color-warning-contrast: var(--theme-warning-contrast);
+
+  --color-info: var(--theme-info);
+  --color-info-contrast: var(--theme-info-contrast);
 }
+
 
 /* ============================================================
  * 2. LIGHT THEME
  * ============================================================
+ *
+ * Tema predeterminado de la aplicación.
+ *
+ * Se aplica cuando <html> no tiene la clase .dark.
+ *
+ * ============================================================
  */
 
 :root {
+
   color-scheme: light;
 
-  /* Backgrounds */
+
+  /* ----------------------------------------------------------
+   * BACKGROUNDS
+   * ---------------------------------------------------------- */
+
   --theme-neutral-primary: #ffffff;
   --theme-neutral-secondary: #f8fafc;
   --theme-neutral-tertiary: #f1f5f9;
 
-  /* Text */
+
+  /* ----------------------------------------------------------
+   * TEXT
+   * ---------------------------------------------------------- */
+
   --theme-heading: #0f172a;
   --theme-body: #475569;
   --theme-muted: #94a3b8;
 
-  /* Borders */
+
+  /* ----------------------------------------------------------
+   * BORDERS
+   * ---------------------------------------------------------- */
+
   --theme-border: #e2e8f0;
 
-  /* Brand */
+
+  /* ----------------------------------------------------------
+   * BRAND
+   * ---------------------------------------------------------- */
+
   --theme-brand: #4f46e5;
   --theme-brand-hover: #4338ca;
   --theme-brand-active: #3730a3;
   --theme-brand-medium: #c7d2fe;
+  --theme-brand-contrast: #ffffff;
 
-  /* Semantic */
+
+  /* ----------------------------------------------------------
+   * SEMANTIC COLORS
+   * ---------------------------------------------------------- */
+
   --theme-success: #059669;
-  --theme-danger: #dc2626;
-  --theme-warning: #d97706;
+  --theme-success-contrast: #ffffff;
 
-  /* DaisyUI */
+  --theme-danger: #dc2626;
+  --theme-danger-contrast: #ffffff;
+
+  --theme-warning: #d97706;
+  --theme-warning-contrast: #ffffff;
+
+  --theme-info: #0284c7;
+  --theme-info-contrast: #ffffff;
+
+
+  /* ----------------------------------------------------------
+   * DAISYUI
+   * ---------------------------------------------------------- */
+
+  /* Base colors */
+
   --color-base-100: var(--theme-neutral-primary);
   --color-base-200: var(--theme-neutral-secondary);
   --color-base-300: var(--theme-neutral-tertiary);
   --color-base-content: var(--theme-heading);
 
+
+  /* Primary */
+
   --color-primary: var(--theme-brand);
-  --color-primary-content: #ffffff;
+  --color-primary-content: var(--theme-brand-contrast);
+
+
+  /* Secondary */
 
   --color-secondary: var(--theme-neutral-tertiary);
   --color-secondary-content: var(--theme-heading);
 
+
+  /* Success */
+
   --color-success: var(--theme-success);
-  --color-success-content: #ffffff;
+  --color-success-content: var(--theme-success-contrast);
+
+
+  /* Error */
 
   --color-error: var(--theme-danger);
-  --color-error-content: #ffffff;
+  --color-error-content: var(--theme-danger-contrast);
+
+
+  /* Warning */
 
   --color-warning: var(--theme-warning);
-  --color-warning-content: #ffffff;
+  --color-warning-content: var(--theme-warning-contrast);
+
+
+  /* Info */
+
+  --color-info: var(--theme-info);
+  --color-info-content: var(--theme-info-contrast);
+
+
+  /* Neutral */
 
   --color-neutral: var(--theme-neutral-tertiary);
   --color-neutral-content: var(--theme-heading);
 
-  --color-info: #0284c7;
-  --color-info-content: #ffffff;
 
-  /* DaisyUI: superficies y bordes */
+  /* ----------------------------------------------------------
+   * DAISYUI RADII
+   * ---------------------------------------------------------- */
+
   --radius-box: 0.75rem;
   --radius-field: 0.5rem;
   --radius-selector: 0.5rem;
 }
 
+
 /* ============================================================
  * 3. DARK THEME
+ * ============================================================
+ *
+ * Se aplica cuando <html> tiene la clase .dark.
+ *
+ * Los colores neutros y semánticos se adaptan al modo oscuro.
+ *
  * ============================================================
  */
 
 html.dark {
+
   color-scheme: dark;
 
-  /* Backgrounds */
+
+  /* ----------------------------------------------------------
+   * BACKGROUNDS
+   * ---------------------------------------------------------- */
+
   --theme-neutral-primary: #0f172a;
   --theme-neutral-secondary: #1e293b;
   --theme-neutral-tertiary: #334155;
 
-  /* Text */
+
+  /* ----------------------------------------------------------
+   * TEXT
+   * ---------------------------------------------------------- */
+
   --theme-heading: #f1f5f9;
   --theme-body: #cbd5e1;
   --theme-muted: #94a3b8;
 
-  /* Borders */
+
+  /* ----------------------------------------------------------
+   * BORDERS
+   * ---------------------------------------------------------- */
+
   --theme-border: #334155;
 
-  /* Brand */
+
+  /* ----------------------------------------------------------
+   * BRAND
+   * ---------------------------------------------------------- */
+
   --theme-brand: #818cf8;
   --theme-brand-hover: #6366f1;
   --theme-brand-active: #4f46e5;
   --theme-brand-medium: #3730a3;
+  --theme-brand-contrast: #0f172a;
 
-  /* Semantic */
+
+  /* ----------------------------------------------------------
+   * SEMANTIC COLORS
+   * ---------------------------------------------------------- */
+
   --theme-success: #34d399;
-  --theme-danger: #f87171;
-  --theme-warning: #fbbf24;
+  --theme-success-contrast: #0f172a;
 
-  /* DaisyUI */
+  --theme-danger: #f87171;
+  --theme-danger-contrast: #0f172a;
+
+  --theme-warning: #fbbf24;
+  --theme-warning-contrast: #0f172a;
+
+  --theme-info: #38bdf8;
+  --theme-info-contrast: #0f172a;
+
+
+  /* ----------------------------------------------------------
+   * DAISYUI
+   * ---------------------------------------------------------- */
+
+  /* Base colors */
+
   --color-base-100: var(--theme-neutral-primary);
   --color-base-200: var(--theme-neutral-secondary);
   --color-base-300: var(--theme-neutral-tertiary);
   --color-base-content: var(--theme-heading);
 
+
+  /* Primary */
+
   --color-primary: var(--theme-brand);
-  --color-primary-content: #0f172a;
+  --color-primary-content: var(--theme-brand-contrast);
+
+
+  /* Secondary */
 
   --color-secondary: var(--theme-neutral-tertiary);
   --color-secondary-content: var(--theme-heading);
 
+
+  /* Success */
+
   --color-success: var(--theme-success);
-  --color-success-content: #0f172a;
+  --color-success-content: var(--theme-success-contrast);
+
+
+  /* Error */
 
   --color-error: var(--theme-danger);
-  --color-error-content: #0f172a;
+  --color-error-content: var(--theme-danger-contrast);
+
+
+  /* Warning */
 
   --color-warning: var(--theme-warning);
-  --color-warning-content: #0f172a;
+  --color-warning-content: var(--theme-warning-contrast);
+
+
+  /* Info */
+
+  --color-info: var(--theme-info);
+  --color-info-content: var(--theme-info-contrast);
+
+
+  /* Neutral */
 
   --color-neutral: var(--theme-neutral-tertiary);
   --color-neutral-content: var(--theme-heading);
-
-  --color-info: #38bdf8;
-  --color-info-content: #0f172a;
 }
+
 
 /**
 Cómo utilizarlo en tus componentes

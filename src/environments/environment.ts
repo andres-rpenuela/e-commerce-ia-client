@@ -10,5 +10,11 @@ export const environment = {
   basicAuth: {
     username: import.meta.env['NG_APP_BASIC_AUTH_USERNAME'],
     password: import.meta.env['NG_APP_BASIC_AUTH_PASSWORD']
+  },
+
+  palette: {
+    enable: true,
+    default: 'indigo',
+    appPalette: import.meta.env['NG_APP_PALETTE']
   }
 };

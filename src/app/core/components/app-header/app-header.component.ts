@@ -1,6 +1,9 @@
 
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, linkedSignal, output, signal, WritableSignal } from '@angular/core';
 import { ThemeService } from '@shared/servicies/theme/theme.service';
+import { PaletteService } from '@shared/servicies/palette/palette.service';
+import { TranslatePipe } from '@ngx-translate/core';
+import { environment } from '../../../../environments/environment';
 
 /**
  * Cabecera global de la aplicación.
@@ -14,13 +17,15 @@ import { ThemeService } from '@shared/servicies/theme/theme.service';
 @Component({
   selector: 'app-header',
   standalone: true,
-  templateUrl: './app-header.component.html'
+  imports: [TranslatePipe],
+  templateUrl: './app-header.component.html',
 })
 export class AppHeaderComponent {
-
   /** Servicio encargado de gestionar el tema visual. */
   protected readonly themeService = inject(ThemeService);
 
+  /** Servicio encargado de gestionar la paleta. */
+  protected readonly paletteService = inject(PaletteService);
   /** Estado de expansión del sidebar de escritorio. */
   readonly sidebarExpanded = input<boolean>(true);
 
@@ -29,4 +34,15 @@ export class AppHeaderComponent {
 
   /** Evento para alternar el sidebar móvil. */
   readonly toggleMobileSidebar = output<void>();
+
+
+  /**
+   * Indica si el selector de paletas está habilitado.
+   *
+   * @author Andrés Ruiz Peñuela
+   * @since 1.0.0
+   */
+  readonly enablePalette: WritableSignal<boolean> = signal(
+    environment.palette.enable ?? false
+  );
 }

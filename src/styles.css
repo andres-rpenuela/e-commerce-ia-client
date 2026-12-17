@@ -6,6 +6,9 @@
 /* Theme */
 @import "./styles/theme.css";
 
+/* Palette */
+@import "./styles/palette.css";
+
 /* Base */
 @import "./styles/base.css";
 

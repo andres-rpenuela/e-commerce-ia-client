@@ -1,3 +1,4 @@
+
 <div class="flex h-16 items-center justify-between px-4 sm:px-6">
 
   <!-- =================================================== -->
@@ -15,7 +16,7 @@
       (click)="toggleMobileSidebar.emit()"
       aria-label="Abrir menú de navegación"
     >
-      <i class="fa-solid fa-bars text-lg"></i>
+      <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
     </button>
 
     <!-- Desktop sidebar toggle -->
@@ -28,17 +29,24 @@
       [attr.aria-label]="sidebarExpanded()
         ? 'Contraer menú lateral'
         : 'Expandir menú lateral'"
+      [attr.title]="sidebarExpanded()
+        ? 'Contraer menú lateral'
+        : 'Expandir menú lateral'"
     >
       <i
         class="fa-solid"
         [class.fa-angles-left]="sidebarExpanded()"
         [class.fa-angles-right]="!sidebarExpanded()"
+        aria-hidden="true"
       ></i>
     </button>
 
     <!-- Application brand -->
     <div class="flex items-center gap-2">
-      <i class="fa-solid fa-shield-halved text-brand text-xl"></i>
+      <i
+        class="fa-solid fa-shield-halved text-brand text-xl"
+        aria-hidden="true"
+      ></i>
 
       <span class="font-semibold text-heading">
         E-Commerce
@@ -51,29 +59,117 @@
   <!-- RIGHT SECTION                                      -->
   <!-- =================================================== -->
 
-  <div class="flex items-center gap-3">
+  <div class="flex items-center gap-1 sm:gap-2">
 
+    <!-- Palette selector -->
+    <div class="dropdown dropdown-end">
 
-    <!-- Theme -->
+      <button
+        type="button"
+        tabindex="0"
+        class="inline-flex size-10 items-center justify-center
+               rounded-xl text-body transition-colors
+               hover:bg-neutral-secondary
+               focus-visible:outline-2
+               focus-visible:outline-offset-2
+               focus-visible:outline-brand"
+        aria-label="Seleccionar paleta de colores"
+        title="Cambiar paleta"
+      >
+        <i
+          class="fa-solid fa-palette text-lg"
+          aria-hidden="true"
+        ></i>
+      </button>
+
+      <ul
+        tabindex="0"
+        class="dropdown-content z-50 mt-3 w-56
+               rounded-xl border border-default
+               bg-neutral-primary p-2 shadow-lg"
+      >
+
+        <!-- Header -->
+        <li class="menu-title px-3 py-2">
+          <span class="text-muted">
+            Apariencia
+          </span>
+        </li>
+
+        <!-- Available palettes -->
+        @if ( enablePalette() ){
+          @for (palette of paletteService.palettes; track palette.value) {
+            <li>
+              <button
+                type="button"
+                class="flex w-full items-center justify-between gap-3
+             rounded-lg px-3 py-2.5
+             text-body transition-colors
+             hover:bg-neutral-secondary"
+                [class.bg-neutral-secondary]="
+        paletteService.palette() === palette.value
+      "
+                [attr.aria-pressed]="
+        paletteService.palette() === palette.value
+      "
+                (click)="paletteService.setPalette(palette.value)"
+              >
+      <span class="flex items-center gap-3">
+
+        <!-- Palette color indicator -->
+       <span
+         class="inline-block size-4 shrink-0 rounded-full border border-default"
+         [style.background-color]="palette.previewColor"
+       ></span>
+
+        <span>{{ palette.label | translate}}</span>
+
+      </span>
+
+                @if (paletteService.palette() === palette.value) {
+                  <i
+                    class="fa-solid fa-check text-brand"
+                    aria-hidden="true"
+                  ></i>
+                }
+              </button>
+            </li>
+          }
+        }
+        <!-- Reset palette -->
+        <li class="mt-2 border-t border-default pt-2">
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-lg
+           px-3 py-2.5 text-muted
+           transition-colors hover:bg-neutral-secondary
+           hover:text-heading"
+            (click)="paletteService.resetPalette()"
+          >
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+
+            <span>{{ 'reset.palette.default' | translate }}</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Theme selector -->
     <button
       type="button"
       class="inline-flex size-10 items-center justify-center
-         rounded-xl text-body transition-colors
-         hover:bg-neutral-secondary
-         focus-visible:outline-2
-         focus-visible:outline-offset-2
-         focus-visible:outline-brand"
+             rounded-xl text-body transition-colors
+             hover:bg-neutral-secondary
+             focus-visible:outline-2
+             focus-visible:outline-offset-2
+             focus-visible:outline-brand"
       (click)="themeService.toggleTheme()"
-      [attr.aria-label]="
-    themeService.isDark()
-      ? 'Activar tema claro'
-      : 'Activar tema oscuro'
-  "
-      [attr.title]="
-    themeService.isDark()
-      ? 'Cambiar a modo claro'
-      : 'Cambiar a modo oscuro'
-  "
+      [attr.aria-label]="themeService.isDark()
+        ? 'Activar tema claro'
+        : 'Activar tema oscuro'"
+      [attr.title]="themeService.isDark()
+        ? 'Cambiar a modo claro'
+        : 'Cambiar a modo oscuro'"
     >
       @if (themeService.isDark()) {
         <i class="fa-solid fa-sun text-lg" aria-hidden="true"></i>
@@ -82,24 +178,34 @@
       }
     </button>
 
-
     <!-- Notifications -->
     <button
       type="button"
-      class="size-10 rounded-xl text-body hover:bg-neutral-secondary"
+      class="inline-flex size-10 items-center justify-center
+             rounded-xl text-body transition-colors
+             hover:bg-neutral-secondary
+             focus-visible:outline-2
+             focus-visible:outline-offset-2
+             focus-visible:outline-brand"
       aria-label="Notificaciones"
+      title="Notificaciones"
     >
-      <i class="fa-solid fa-bell"></i>
+      <i class="fa-solid fa-bell text-lg" aria-hidden="true"></i>
     </button>
 
     <!-- User profile -->
     <button
       type="button"
-      class="flex size-10 items-center justify-center
-             rounded-full bg-neutral-secondary text-body"
+      class="inline-flex size-10 items-center justify-center
+             rounded-full bg-neutral-secondary text-body
+             transition-colors hover:bg-neutral-tertiary
+             focus-visible:outline-2
+             focus-visible:outline-offset-2
+             focus-visible:outline-brand"
       aria-label="Perfil de usuario"
+      title="Perfil de usuario"
     >
-      <i class="fa-solid fa-user"></i>
+      <i class="fa-solid fa-user" aria-hidden="true"></i>
     </button>
 
   </div>
