@@ -7,6 +7,7 @@ import { LoadingModalComponent } from '@shared/components/loading/loading-modal.
 import { LoadingService } from '@shared/servicies/loading/loading.service';
 import { AppSidebarComponent } from '@core/components/app-sidebar/app-sidebar.component';
 import { AppHeaderComponent } from '@core/components/app-header/app-header.component';
+import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   imports: [
@@ -15,6 +16,7 @@ import { AppHeaderComponent } from '@core/components/app-header/app-header.compo
     LoadingModalComponent,
     AppSidebarComponent,
     AppHeaderComponent,
+    ConfirmDialogComponent,
   ],
   selector: 'app-root',
   styleUrl: './app.css',

@@ -1,0 +1,60 @@
+<shared-modal
+  #modal
+  id="global-confirm-dialog"
+  [title]="confirmDialogService.dialog()?.title ?? ''"
+  (closed)="onModalClosed()"
+>
+
+  @if (confirmDialogService.dialog(); as config) {
+
+    <div class="flex flex-col gap-5">
+
+      <!-- Confirmation message -->
+      <div class="flex items-start gap-3">
+
+        <div
+          class="flex size-11 shrink-0 items-center justify-center
+                 rounded-full bg-danger/10 text-danger"
+          aria-hidden="true"
+        >
+          <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+        </div>
+
+        <p class="pt-1 text-sm leading-6 text-body">
+          {{ config.message | translate }}
+        </p>
+
+      </div>
+
+      <!-- Actions -->
+      <div
+        class="flex flex-col-reverse gap-2
+               border-t border-default pt-4
+               sm:flex-row sm:justify-end"
+      >
+
+        <button
+          type="button"
+          class="button button-secondary button-md w-full sm:w-auto"
+          (click)="cancel()"
+        >
+          {{ config.cancelLabel | translate }}
+        </button>
+
+        <button
+          type="button"
+          class="button button-md w-full sm:w-auto"
+          [class.button-danger]="config.confirmVariant === 'danger'"
+          [class.button-primary]="config.confirmVariant === 'primary'"
+          (click)="accept()"
+        >
+          {{ config.confirmLabel | translate }}
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+</shared-modal>

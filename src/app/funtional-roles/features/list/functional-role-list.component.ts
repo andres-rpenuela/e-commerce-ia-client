@@ -31,6 +31,8 @@ import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-p
 import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { PaginationService } from '@shared/servicies/pagination/pagination';
+import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogService } from '@shared/servicies/confirm-dialog/confirm-dialog.service';
 
 /**
  * Componente encargado de mostrar y gestionar el listado
@@ -49,7 +51,14 @@ import { PaginationService } from '@shared/servicies/pagination/pagination';
 @Component({
   selector: 'functional-rol-list',
   standalone: true,
-  imports: [TranslatePipe, AclPageHeaderComponent, SpinnerComponent, JsonPipe, PaginationComponent],
+  imports: [
+    TranslatePipe,
+    AclPageHeaderComponent,
+    SpinnerComponent,
+    JsonPipe,
+    PaginationComponent,
+    ConfirmDialogComponent,
+  ],
   templateUrl: './functional-role-list.component.html',
   styleUrl: './functional-role-list.component.css',
 })
@@ -104,6 +113,7 @@ export default class FunctionalRoleListComponent implements OnInit {
   /** Indica si existe una petición HTTP en curso. */
   readonly loading = signal<boolean>(false);
 
+  private readonly confirmDialogService =  inject(ConfirmDialogService);
   // ============================================================
   // CONSTANTS
   // ============================================================
@@ -262,6 +272,27 @@ export default class FunctionalRoleListComponent implements OnInit {
     this.loadFunctionalRoles();
   }
 
+  /**
+   * Solicita confirmación antes de eliminar un rol funcional.
+   */
+  async deleteFunctionalRole(): Promise<void> {
+
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Eliminar rol funcional',
+      message: '¿Estás seguro de que deseas eliminar este rol funcional? Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar',
+      cancelLabel: 'Cancelar',
+      confirmVariant: 'danger'
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    // Ejecutar eliminación mediante el servicio correspondiente.
+    // this.functionalRoleService.delete(...);
+  }
+
   // ============================================================
   // ACTIONS
   // ============================================================
@@ -284,8 +315,27 @@ export default class FunctionalRoleListComponent implements OnInit {
     this.router.navigate(['/functional-role/edit', id]);
   }
 
-  onDelete(id: number): void {
-    // TODO
+  /**
+   * Solicita confirmación antes de eliminar un rol técnico.
+   *
+   * @param id Identificador del rol técnico.
+   */
+  async onDelete(id: number): Promise<void> {
+
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'Eliminar rol funcional',
+      message: '¿Estás seguro de que deseas eliminar este rol técnico? Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar',
+      cancelLabel: 'Cancelar',
+      confirmVariant: 'danger'
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    // Ejecutar eliminación.
+    //this.functionalRoleService.delete(id);
   }
   // ============================================================
   // NAVIGATION
@@ -316,7 +366,7 @@ export default class FunctionalRoleListComponent implements OnInit {
         page,
         this.currentPage(),
         this.totalPages(),
-        this.loading()
+        this.loading(),
       )
     ) {
       return;
@@ -326,7 +376,6 @@ export default class FunctionalRoleListComponent implements OnInit {
     this.loadFunctionalRoles();
   }
 
-
   /**
    * Actualiza el tamaño de página seleccionado.
    *
@@ -335,13 +384,7 @@ export default class FunctionalRoleListComponent implements OnInit {
    * @param size Nuevo tamaño de página.
    */
   protected changePageSize(size: number): void {
-    if (
-      !this.paginationService.canChangePageSize(
-        size,
-        this.pageSize(),
-        this.loading()
-      )
-    ) {
+    if (!this.paginationService.canChangePageSize(size, this.pageSize(), this.loading())) {
       return;
     }
 
