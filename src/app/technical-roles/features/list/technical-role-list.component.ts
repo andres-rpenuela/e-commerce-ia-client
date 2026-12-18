@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
@@ -12,6 +12,10 @@ import { TechnicalRoleBasic } from '../../models/technical-role.model';
 import { TechnicalRoleService } from '../../servicies/technical-role-service';
 import { FormMode } from '@shared/types/form-mode.type';
 import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-page-header.component';
+import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
+import { PageHeaderActionType } from '@shared/types/page-header-action.type';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ConfirmDialogService } from '@shared/servicies/confirm-dialog/confirm-dialog.service';
 
 /**
  * Componente encargado de mostrar el listado de roles técnicos.
@@ -41,7 +45,17 @@ export default class TechnicalRoleListComponent implements OnInit {
   /** Servicio compartido encargado de gestionar los errores HTTP. */
   private readonly httpErrorHandler = inject(HttpErrorHandlerService);
 
+  /** Servicio para gestionar las redireciones */
   private readonly router = inject(Router);
+
+  /** Servicio encargado de gestionar la información de la cabecera. */
+  protected readonly pageHeaderService = inject(PageHeaderService);
+
+  /** Servicio para confirmar el dialogo **/
+  private readonly confirmDialogService = inject(ConfirmDialogService);
+
+  /** Referencia utilizada para gestionar la destrucción del componente. */
+  private readonly destroyRef = inject(DestroyRef);
 
   // ============================================================
   // STATE
@@ -69,6 +83,60 @@ export default class TechnicalRoleListComponent implements OnInit {
   /** Catálogo de iconos utilizados en las acciones del listado. */
   protected readonly ICON_SOLID = ICON_SOLID;
 
+  /** Modos de formulario disponibles en la aplicación. */
+  protected readonly FormMode = FormMode;
+
+  constructor() {
+    effect(() => {
+      const totalItems = this.technicalRoleBasicList().length;
+
+      this.pageHeaderService.setHeader({
+        icon: ICON_SOLID.SHIELD_HALVED,
+        title: 'technical-role.list.title',
+        subtitle: 'technical-role.list.subtitle',
+        formMode: FormMode.SHOW,
+        totalItems: totalItems,
+        actions: [
+          {
+            type: PageHeaderActionType.REFRESH,
+            label: 'common.actions.back',
+            route: '/technical-role/list',
+            variant: 'outline',
+          },{
+            type: PageHeaderActionType.CREATE,
+            label: 'common.actions.create',
+            route: '/technical-role/create',
+            variant: 'outline',
+          },
+        ],
+      });
+    });
+
+    /**
+     * Escucha las acciones emitidas desde la cabecera compartida.
+     *
+     * La acción REFRESH fuerza una nueva consulta al backend,
+     * conservando la página y el tamaño seleccionados.
+     */
+    this.pageHeaderService.actionTriggered$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((action ) => {
+        switch (action.type) {
+          case PageHeaderActionType.REFRESH:
+            console.log('Acción REFRESH recibida');
+            // no implemet
+            break;
+        }
+      });
+
+    /**
+     * Limpia la información de la cabecera cuando se destruye
+     * el componente.
+     */
+    this.destroyRef.onDestroy(() => {
+      this.pageHeaderService.clear();
+    });
+  }
   // ============================================================
   // LIFECYCLE
   // ============================================================
@@ -107,7 +175,20 @@ export default class TechnicalRoleListComponent implements OnInit {
    * @returns void
    * @since 1.0.0
    */
-  onDelete(id: number): void {
+  async onDelete(id: number): Promise<void> {
+
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'functionalRole.confirm.delete.title',
+      message: 'functionalRole.confirm.delete.message',
+      confirmLabel: 'common.actions.delete',
+      cancelLabel: 'common.actions.cancel',
+      confirmVariant: 'danger'
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
     this.technicalRoleService.delete(id).subscribe({
       next: () => {
         this.technicalRoleBasicList.update((roles) => roles.filter((role) => role.id !== id));
@@ -141,13 +222,13 @@ export default class TechnicalRoleListComponent implements OnInit {
    *
    * @returns void
    */
-  private loadTechnicalRoles(): void {
+  private loadTechnicalRoles(forceRefresh:boolean = false): void {
     // Step 1. Activar el indicador de carga.
     this.loading.set(true);
 
     // Step 2. Solicitar el listado de roles técnicos básicos.
     this.technicalRoleService
-      .findAllTechnicalRolesBasic()
+      .findAllTechnicalRolesBasic(forceRefresh)
       .pipe(
         // Step 2.1. Desactivar el indicador al finalizar la petición.
         finalize(() => this.loading.set(false)),
@@ -167,6 +248,4 @@ export default class TechnicalRoleListComponent implements OnInit {
           }),
       });
   }
-
-  protected readonly FormMode = FormMode;
 }

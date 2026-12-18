@@ -4,68 +4,68 @@
 <!-- ===================================================== -->
 
 
-<section
-  class="overflow-hidden rounded-2xl border border-default
-         bg-neutral-primary shadow-sm"
->
-  <!-- ===================================================== -->
-  <!-- CABECERA                                              -->
-  <!-- ===================================================== -->
-  <shared-acl-page-header
-    [title]=" 'technicalRole.list.title' | translate"
-    [description]="'technicalRole.list.subtitle' | translate"
-    [icon]="ICON_SOLID.SHIELD_HALVED"
-    [mode]="FormMode.SHOW"
-    [loading]="loading()"
-  >
+<!--<section-->
+<!--  class="overflow-hidden rounded-2xl border border-default-->
+<!--         bg-neutral-primary shadow-sm"-->
+<!--&gt;-->
+<!--  &lt;!&ndash; ===================================================== &ndash;&gt;-->
+<!--  &lt;!&ndash; CABECERA                                              &ndash;&gt;-->
+<!--  &lt;!&ndash; ===================================================== &ndash;&gt;-->
+<!--  <shared-acl-page-header-->
+<!--    [title]=" 'technicalRole.list.title' | translate"-->
+<!--    [description]="'technicalRole.list.subtitle' | translate"-->
+<!--    [icon]="ICON_SOLID.SHIELD_HALVED"-->
+<!--    [mode]="FormMode.SHOW"-->
+<!--    [loading]="loading()"-->
+<!--  >-->
 
-    <div aclPageHeaderActions>
+<!--    <div aclPageHeaderActions>-->
 
-      <!-- Contador de roles -->
-      <div
-        class="inline-flex shrink-0 items-center gap-2
-                       rounded-xl border border-default
-                       bg-neutral-secondary/50 px-4 py-2.5
-                       text-sm text-body
-                       mr-1"
-      >
-        <i
-          [class]="ICON_SOLID.SHIELD + ' text-brand'"
-          aria-hidden="true"
-        ></i>
+<!--      &lt;!&ndash; Contador de roles &ndash;&gt;-->
+<!--      <div-->
+<!--        class="inline-flex shrink-0 items-center gap-2-->
+<!--                       rounded-xl border border-default-->
+<!--                       bg-neutral-secondary/50 px-4 py-2.5-->
+<!--                       text-sm text-body-->
+<!--                       mr-1"-->
+<!--      >-->
+<!--        <i-->
+<!--          [class]="ICON_SOLID.SHIELD + ' text-brand'"-->
+<!--          aria-hidden="true"-->
+<!--        ></i>-->
 
-        <span class="font-semibold tabular-nums text-heading">
-                  {{ technicalRoleBasicList().length }}
-                </span>
+<!--        <span class="font-semibold tabular-nums text-heading">-->
+<!--                  {{ technicalRoleBasicList().length }}-->
+<!--                </span>-->
 
-        <span class="text-muted">
-                  {{ 'technicalRole.list.title' | translate }}
-                </span>
-      </div>
+<!--        <span class="text-muted">-->
+<!--                  {{ 'technicalRole.list.title' | translate }}-->
+<!--                </span>-->
+<!--      </div>-->
 
-      <!-- Crear rol -->
-      <button
-        type="button"
-        class="inline-flex items-center justify-center gap-2
-                       rounded-xl bg-brand px-4 py-2.5
-                       text-sm font-semibold text-white
-                       shadow-sm transition-all duration-200
-                       hover:bg-brand-hover
-                       focus-visible:outline focus-visible:outline-2
-                       focus-visible:outline-offset-2 focus-visible:outline-brand"
-        (click)="onCreate()"
-      >
-        <i
-          [class]="ICON_SOLID.PLUS"
-          aria-hidden="true"
-        ></i>
+<!--      &lt;!&ndash; Crear rol &ndash;&gt;-->
+<!--      <button-->
+<!--        type="button"-->
+<!--        class="inline-flex items-center justify-center gap-2-->
+<!--                       rounded-xl bg-brand px-4 py-2.5-->
+<!--                       text-sm font-semibold text-white-->
+<!--                       shadow-sm transition-all duration-200-->
+<!--                       hover:bg-brand-hover-->
+<!--                       focus-visible:outline focus-visible:outline-2-->
+<!--                       focus-visible:outline-offset-2 focus-visible:outline-brand"-->
+<!--        (click)="onCreate()"-->
+<!--      >-->
+<!--        <i-->
+<!--          [class]="ICON_SOLID.PLUS"-->
+<!--          aria-hidden="true"-->
+<!--        ></i>-->
 
-        <span>{{ 'technicalRole.action.create' | translate }}</span>
-      </button>
+<!--        <span>{{ 'technicalRole.action.create' | translate }}</span>-->
+<!--      </button>-->
 
-    </div>
+<!--    </div>-->
 
-  </shared-acl-page-header>
+<!--  </shared-acl-page-header>-->
   <!--  <header class="relative">-->
 
   <!--    &lt;!&ndash; Indicador lateral de marca &ndash;&gt;-->
@@ -160,7 +160,7 @@
 
   <!--  </header>-->
 
-</section>
+<!--</section>-->
 
 
 <section

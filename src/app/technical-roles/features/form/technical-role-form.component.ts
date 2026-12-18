@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { JsonPipe, Location, NgTemplateOutlet } from '@angular/common';
@@ -26,6 +26,10 @@ import { AclPanelComponent } from '@shared/components/acl-panel/acl-panel.compon
 import { environment } from '../../../../environments/environment';
 import { LoadingService } from '@shared/servicies/loading/loading.service';
 import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-page-header.component';
+import { PageHeaderActionType } from '@shared/types/page-header-action.type';
+import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ConfirmDialogService } from '@shared/servicies/confirm-dialog/confirm-dialog.service';
 
 @Component({
   imports: [
@@ -58,6 +62,8 @@ export default class TechnicalRoleFormComponent implements OnInit {
   private readonly technicalRoleService: TechnicalRoleService = inject(TechnicalRoleService);
   private readonly permissionService: PermissionService = inject(PermissionService);
 
+
+  private readonly confirmDialogService = inject(ConfirmDialogService);
   private readonly _loadingService: LoadingService = inject(LoadingService);
 
   protected readonly ICON_SOLID: IconSolid = ICON_SOLID;
@@ -81,6 +87,11 @@ export default class TechnicalRoleFormComponent implements OnInit {
 
   /** Estado de carga del formulario. */
   readonly loading: WritableSignal<boolean> = signal(false);
+
+  /** Servicio encargado de gestionar la información de la cabecera. */
+  protected readonly pageHeaderService = inject(PageHeaderService);
+  /** Referencia utilizada para gestionar la destrucción del componente. */
+  private readonly destroyRef = inject(DestroyRef);
 
   // ---------------------------------------------------------
   // Acciones
@@ -121,27 +132,6 @@ export default class TechnicalRoleFormComponent implements OnInit {
   // ---------------------------------------------------------
   // Formulario
   // ---------------------------------------------------------
-  // readonly form = this.fb.group({
-  //   id: this.fb.control<number | null>(null),
-  //   code: this.fb.nonNullable.control('', [
-  //     Validators.required,
-  //     Validators.minLength(3),
-  //     Validators.maxLength(100),
-  //   ]),
-  //
-  //   translations: this.fb.nonNullable.control<TranslationInput[]>(
-  //     [],
-  //     [Validators.required, Validators.minLength(2)],
-  //   ),
-  //
-  //   permissions: this.fb.nonNullable.control<number[]>(
-  //     [],
-  //     [Validators.required, Validators.minLength(1)],
-  //   ),
-  // });
-  // ---------------------------------------------------------
-  // Formulario
-  // ---------------------------------------------------------
   readonly form = this.fb.group({
     id: this.fb.control<number | null>(null),
 
@@ -169,10 +159,72 @@ export default class TechnicalRoleFormComponent implements OnInit {
   constructor() {
     effect(() => {
       const id = this.id();
-
+      this.updateFormState();
       console.debug(`[TechnicalRole] Form mode: ${id === null ? 'CREATE' : 'EDIT'}`);
 
-      this.updateFormState();
+      if( this.isEdit() && this.id()! ){
+        this.pageHeaderService.setHeader({
+          icon: ICON_SOLID.SHIELD_HALVED,
+          title: 'technical-role.create.title',
+          subtitle: 'technical-role.create.subtitle',
+          formMode: this.mode(),
+          loading: this.loading(),
+          actions: [
+            {
+              type: PageHeaderActionType.BACK,
+              label: 'common.actions.back',
+              route: '/technical-role/list',
+              variant: 'outline',
+            },
+            {
+              type: PageHeaderActionType.DELETE,
+              label: 'common.actions.delete',
+              variant: 'outline',
+            }
+          ],
+        });
+
+        /**
+         * Escucha las acciones emitidas desde la cabecera compartida.
+         *
+         * La acción REFRESH fuerza una nueva consulta al backend,
+         * solicitando la actualización de la estructura de permisos.
+         */
+        this.pageHeaderService.actionTriggered$
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((action) => {
+            switch (action.type) {
+              case PageHeaderActionType.DELETE:
+                this.onDelete()
+                break;
+            }
+          });
+
+      }else{
+        this.pageHeaderService.setHeader({
+          icon: ICON_SOLID.SHIELD_HALVED,
+          title: 'technical-role.create.title',
+          subtitle: 'technical-role.create.subtitle',
+          formMode: this.mode(),
+          loading: this.loading(),
+          actions: [
+            {
+              type: PageHeaderActionType.BACK,
+              label: 'common.actions.back',
+              route: '/technical-role/list',
+              variant: 'outline',
+            }
+          ],
+        });
+      }
+
+      /**
+       * Limpia la información de la cabecera cuando se destruye
+       * el componente para evitar conservar datos de esta vista.
+       */
+      this.destroyRef.onDestroy(() => {
+        this.pageHeaderService.clear();
+      });
     });
   }
 
@@ -200,9 +252,30 @@ export default class TechnicalRoleFormComponent implements OnInit {
     this.router.navigate(['/technical-role/list']);
   }
 
-  onDelete(){
-    this.technicalRoleService.delete( this.id()!! )
+  async onDelete(): Promise<void> {
+    if( !this.id() ){
+      return ;
+    }
+    const confirmed = await this.confirmDialogService.confirm({
+      title: 'technical-role.confirm.delete.title',
+      message: 'technical-role.confirm.delete.message',
+      confirmLabel: 'common.actions.delete',
+      cancelLabel: 'common.actions.cancel',
+      confirmVariant: 'danger'
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.technicalRoleService.delete( this.id()! ).subscribe({
+      next: () => {
+        this.router.navigate(["/technical-role/list"])
+      },
+      error: (error) => this.httpErrorHandler.handle(error),
+    });
   }
+
   // ---------------------------------------------------------
   // Acciones
   // ---------------------------------------------------------

@@ -1,1 +1,114 @@
-<router-outlet/>
+<shared-acl-page-header
+  [title]="title | translate"
+  [description]="subtitle | translate"
+  [icon]="icon"
+  [mode]="formMode"
+  [totalItems]="totalItems"
+  [loading]="isLoading"
+>
+  <div
+    aclPageHeaderActions
+    class="flex w-full flex-wrap items-center gap-2"
+  >
+
+    @for (action of actions; track $index) {
+      @switch (action.type) {
+
+        @case (PageHeaderActionType.NAVIGATE) {
+          <a
+            [routerLink]="action.disabled ? null : action.route"
+            class="btn btn-outline btn-sm"
+            [class.btn-disabled]="action.disabled"
+          >
+            @if (action.icon) {
+              <i [class]="action.icon" aria-hidden="true"></i>
+            }
+
+            {{ action.label | translate }}
+          </a>
+        }
+
+        @case (PageHeaderActionType.BACK) {
+          <a
+            [routerLink]="action.disabled ? null : action.route"
+            class="btn btn-outline btn-sm"
+            [class.btn-disabled]="action.disabled"
+          >
+            @if (action.icon) {
+              <i [class]="action.icon" aria-hidden="true"></i>
+            }
+
+            {{ action.label | translate }}
+          </a>
+        }
+
+        @case (PageHeaderActionType.REFRESH) {
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            [disabled]="action.disabled"
+            (click)="pageHeaderService.triggerAction(action)"
+          >
+            @if (action.icon) {
+              <i [class]="action.icon" aria-hidden="true"></i>
+            }
+
+            {{ action.label | translate }}
+          </button>
+        }
+
+        @case (PageHeaderActionType.CREATE) {
+          <a
+            [routerLink]="action.disabled ? null : action.route"
+            class="btn btn-primary btn-sm"
+            [class.btn-disabled]="action.disabled"
+          >
+            @if (action.icon) {
+              <i [class]="action.icon" aria-hidden="true"></i>
+            }
+
+            {{ action.label | translate }}
+          </a>
+        }
+
+        @case (PageHeaderActionType.EDIT) {
+          <a
+            [routerLink]="action.disabled ? null : action.route"
+            class="btn btn-primary btn-sm"
+            [class.btn-disabled]="action.disabled"
+          >
+            @if (action.icon) {
+              <i [class]="action.icon" aria-hidden="true"></i>
+            }
+
+            {{ action.label | translate }}
+          </a>
+        }
+
+        @case (PageHeaderActionType.DELETE) {
+          <button
+            type="button"
+            class="btn btn-outline btn-error btn-sm"
+            [disabled]="action.disabled"
+            (click)="pageHeaderService.triggerAction(action)"
+          >
+            @if (action.icon) {
+              <i [class]="action.icon" aria-hidden="true"></i>
+            }
+
+            {{ action.label | translate }}
+          </button>
+        }
+
+      }
+    }
+
+  </div>
+</shared-acl-page-header>
+
+<!-------------------
+CONTENT PAGE
+-------------------->
+<section class="mt-6">
+  <router-outlet />
+</section>

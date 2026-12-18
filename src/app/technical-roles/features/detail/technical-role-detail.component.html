@@ -21,148 +21,7 @@
 
   @if (technicalRole(); as role) {
 
-    <section class="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
-
-
-      <!-- ================================================= -->
-      <!-- CABECERA                                          -->
-      <!-- ================================================= -->
-      <shared-acl-page-header
-        [title]="titleKey() | translate"
-        [description]="'technicalRole.detail.subtitle' | translate"
-        [icon]="ICON_SOLID.SHIELD_HALVED"
-        [mode]="FormMode.SHOW"
-        [loading]="loading()"
-      >
-
-        <div aclPageHeaderActions>
-
-          <!-- Acción volver -->
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm shrink-0 gap-2
-             text-body hover:bg-neutral-secondary mr-1"
-            (click)="onCancel()"
-          >
-            <i [class]="ICON_SOLID.ARROW_LEFT" aria-hidden="true"></i>
-            {{ 'common.actions.back' | translate }}
-          </button>
-          <!-- Eliminar rol técnico -->
-          <button
-            type="button"
-            class="inline-flex items-center justify-center gap-2
-                     rounded-xl border border-error/20
-                     bg-error/10 px-4 py-2.5
-                     text-sm font-semibold text-error
-                     transition-all duration-200
-                     hover:bg-error/20
-                     focus-visible:outline focus-visible:outline-2
-                     focus-visible:outline-offset-2 focus-visible:outline-error"
-            (click)="onDelete(role.id)"
-          >
-            <i
-              [class]="ICON_SOLID.TRASH"
-              aria-hidden="true"
-            ></i>
-
-            <span>{{ 'common.actions.delete' | translate }}</span>
-          </button>
-        </div>
-
-      </shared-acl-page-header>
-      <!--      <header-->
-      <!--        class="relative overflow-hidden rounded-2xl border border-default-->
-      <!--         bg-neutral-primary shadow-sm"-->
-      <!--      >-->
-
-      <!--        &lt;!&ndash; Indicador lateral &ndash;&gt;-->
-      <!--        <div class="absolute inset-y-0 left-0 w-1 bg-brand"></div>-->
-
-      <!--        <div-->
-      <!--          class="flex flex-col gap-5 p-5 pl-7-->
-      <!--           sm:flex-row sm:items-center sm:justify-between-->
-      <!--           sm:p-7 sm:pl-8"-->
-      <!--        >-->
-
-      <!--          &lt;!&ndash; Información del rol &ndash;&gt;-->
-      <!--          <div class="flex min-w-0 items-center gap-4">-->
-
-      <!--            <div-->
-      <!--              class="flex size-12 shrink-0 items-center justify-center-->
-      <!--               rounded-xl bg-brand/10 text-brand sm:size-14"-->
-      <!--            >-->
-      <!--              <i-->
-      <!--                [class]="ICON_SOLID.SHIELD_HALVED + ' text-xl sm:text-2xl'"-->
-      <!--                aria-hidden="true"-->
-      <!--              ></i>-->
-      <!--            </div>-->
-
-      <!--            <div class="min-w-0">-->
-
-      <!--              <div class="flex flex-wrap items-center gap-2">-->
-
-      <!--                <h1 class="text-xl font-bold tracking-tight text-heading sm:text-2xl">-->
-      <!--                  {{ 'technicalRole.detail.title' | translate }}-->
-      <!--                </h1>-->
-
-      <!--                <span class="badge badge-info badge-outline badge-sm">-->
-      <!--            {{ 'common.mode.view' | translate }}-->
-      <!--          </span>-->
-
-      <!--              </div>-->
-
-      <!--              <p class="mt-1 break-words text-sm leading-relaxed text-body">-->
-      <!--                {{ role.name }}-->
-      <!--              </p>-->
-
-      <!--            </div>-->
-
-      <!--          </div>-->
-
-      <!--          &lt;!&ndash; Acciones &ndash;&gt;-->
-      <!--          <div class="flex shrink-0 flex-wrap items-center gap-2">-->
-
-      <!--            &lt;!&ndash; Volver al listado &ndash;&gt;-->
-      <!--            <button-->
-      <!--              type="button"-->
-      <!--              class="btn btn-ghost btn-sm gap-2-->
-      <!--           text-body hover:bg-neutral-secondary"-->
-      <!--              (click)="onCancel()"-->
-      <!--            >-->
-      <!--              <i-->
-      <!--                [class]="ICON_SOLID.ARROW_LEFT"-->
-      <!--                aria-hidden="true"-->
-      <!--              ></i>-->
-
-      <!--              {{ 'common.actions.back' | translate }}-->
-      <!--            </button>-->
-
-      <!--            &lt;!&ndash; Eliminar rol técnico &ndash;&gt;-->
-      <!--            <button-->
-      <!--              type="button"-->
-      <!--              class="inline-flex items-center justify-center gap-2-->
-      <!--           rounded-xl border border-error/20-->
-      <!--           bg-error/10 px-4 py-2.5-->
-      <!--           text-sm font-semibold text-error-->
-      <!--           transition-all duration-200-->
-      <!--           hover:bg-error/20-->
-      <!--           focus-visible:outline focus-visible:outline-2-->
-      <!--           focus-visible:outline-offset-2 focus-visible:outline-error"-->
-      <!--              (click)="onDelete(role.id)"-->
-      <!--            >-->
-      <!--              <i-->
-      <!--                [class]="ICON_SOLID.TRASH"-->
-      <!--                aria-hidden="true"-->
-      <!--              ></i>-->
-
-      <!--              <span>{{ 'common.actions.delete' | translate }}</span>-->
-      <!--            </button>-->
-
-      <!--          </div>-->
-      <!--        </div>-->
-      <!--      </header>-->
-
-
+<!--    <section class="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">-->
 
       <!-- ================================================= -->
       <!-- INFORMACIÓN GENERAL                               -->
@@ -426,28 +285,28 @@
       <!-- ACCIONES                                          -->
       <!-- ================================================= -->
 
-      <footer
-        class="sticky bottom-0 z-10 -mx-4 border-t border-default
-               bg-neutral-primary/95 px-4 py-4 backdrop-blur-md
-               sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
-      >
+<!--      <footer-->
+<!--        class="sticky bottom-0 z-10 -mx-4 border-t border-default-->
+<!--               bg-neutral-primary/95 px-4 py-4 backdrop-blur-md-->
+<!--               sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"-->
+<!--      >-->
 
-        <div class="mx-auto flex max-w-7xl justify-end">
+<!--        <div class="mx-auto flex max-w-7xl justify-end">-->
 
-          <button
-            type="button"
-            class="btn btn-ghost w-full gap-2 sm:w-auto"
-            (click)="onCancel()"
-          >
-            <i [class]="ICON_SOLID.ARROW_LEFT"></i>
-            {{ 'common.actions.back' | translate }}
-          </button>
+<!--          <button-->
+<!--            type="button"-->
+<!--            class="btn btn-ghost w-full gap-2 sm:w-auto"-->
+<!--            (click)="onCancel()"-->
+<!--          >-->
+<!--            <i [class]="ICON_SOLID.ARROW_LEFT"></i>-->
+<!--            {{ 'common.actions.back' | translate }}-->
+<!--          </button>-->
 
-        </div>
+<!--        </div>-->
 
-      </footer>
+<!--      </footer>-->
 
-    </section>
+<!--    </section>-->
 
   } @else {
 

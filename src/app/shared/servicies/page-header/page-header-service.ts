@@ -1,6 +1,6 @@
 import { Injectable, signal, WritableSignal } from '@angular/core';
 import { PageHeader, PageHeaderAction } from '../../models/page-header.model';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 /**
  * Gestiona la información dinámica de la cabecera de cada página.
@@ -16,7 +16,7 @@ import { Subject } from 'rxjs';
 })
 export class PageHeaderService {
   private readonly actionSubject = new Subject<PageHeaderAction>();
-  readonly actionTriggered$ = this.actionSubject.asObservable();
+  readonly actionTriggered$: Observable<PageHeaderAction> = this.actionSubject.asObservable();
   /**
    * Estado interno de la cabecera.
    */
