@@ -163,20 +163,19 @@
     </section>
 
 
-
     <!-- ================================================= -->
     <!-- PAGINATION                                        -->
     <!-- ================================================= -->
-    <!-- Paginación compartida -->
+
     <shared-pagination
       [currentPage]="currentPage()"
-      [pageSize]="pageSize()"
-      [totalItems]="totalItems()"
+      [pageSize]="paginationService.pageSize()"
+      [totalItems]="paginationService.totalItems()"
       [totalPages]="totalPages()"
       [hasPrevious]="hasPrevious()"
       [hasNext]="hasNext()"
       [loading]="loading()"
-      [pageSizeOptions]="pageSizeOptions()"
+      [pageSizeOptions]="paginationService.pageSizeOptions()"
       (pageChange)="changePage($event)"
       (pageSizeChange)="changePageSize($event)"
     />

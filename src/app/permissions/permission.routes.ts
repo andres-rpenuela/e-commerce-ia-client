@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { PermissionsPageComponent } from './pages/permission.page';
+import { PermissionsPageComponent } from './pages/main/permission.page';
 import { CreatePermissionComponent } from './features/create-permission/create-permission.component';
 
 export const PERMISSION_ROUTES: Routes = [

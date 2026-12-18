@@ -4,17 +4,26 @@ Componente compartido de paginación para Angular, diseñado para gestionar la n
 
 Está construido con **Angular Signals**, **Tailwind CSS v4** y **DaisyUI**, y utiliza un diseño responsive que se adapta al espacio disponible del componente padre.
 
+La solución se apoya en dos responsabilidades diferenciadas:
+
+- **SharedPaginationComponent:** componente presentacional encargado de mostrar los controles y emitir los eventos de navegación.
+- **PaginationService:** servicio encargado de centralizar las opciones, validaciones y estado del tamaño de página y del total de registros.
+
+El componente padre conserva la responsabilidad de solicitar los datos al backend y gestionar la página actual.
+
 ## Índice
 
 1. [Características](#características)
 2. [Ubicación](#ubicación)
-3. [Uso básico](#uso-básico)
-4. [API del componente](#api-del-componente)
-5. [Integración con Signals](#integración-con-signals)
-6. [Paginación server-side](#paginación-server-side)
-7. [Opciones de configuración](#opciones-de-configuración)
-8. [Comportamiento responsive](#comportamiento-responsive)
-9. [Consideraciones](#consideraciones)
+3. [Arquitectura](#arquitectura)
+4. [Uso básico](#uso-básico)
+5. [API del componente](#api-del-componente)
+6. [Integración con Signals](#integración-con-signals)
+7. [PaginationService](#paginationservice)
+8. [Paginación server-side](#paginación-server-side)
+9. [Opciones de configuración](#opciones-de-configuración)
+10. [Comportamiento responsive](#comportamiento-responsive)
+11. [Consideraciones](#consideraciones)
 
 ---
 
@@ -24,21 +33,81 @@ Está construido con **Angular Signals**, **Tailwind CSS v4** y **DaisyUI**, y u
 - Navegación directa mediante números de página.
 - Indicadores de puntos suspensivos para conjuntos de páginas grandes.
 - Selector del número de elementos por página.
+- Opciones de tamaño calculadas dinámicamente según el total de registros.
+- Posibilidad de mostrar todos los registros cuando el total no supera el máximo permitido.
+- Conservación del tamaño de página seleccionado durante las actualizaciones.
 - Información del rango de registros mostrado.
 - Deshabilitación automática de controles durante la carga.
 - Diseño responsive adaptable al ancho del contenedor padre.
 - Integración mediante Angular Signals y Outputs.
+- Servicio centralizado para las validaciones y opciones de paginación.
 - Compatible con paginación server-side.
-- No gestiona internamente los datos ni realiza peticiones HTTP.
+- No realiza peticiones HTTP ni gestiona directamente los datos de los listados.
 
 ## Ubicación
 
 ```text
 shared/
-└── components/
+├── components/
+│   └── pagination/
+│       ├── pagination.component.ts
+│       ├── pagination.component.html
+│       └── pagination.component.css
+│
+└── servicies/
     └── pagination/
-        ├── pagination.component.ts
-        └── pagination.component.html
+        └── pagination.service.ts
+```
+
+## Arquitectura
+
+La paginación se divide en tres responsabilidades:
+
+| Elemento | Responsabilidad |
+|---|---|
+| `PaginationService` | Centraliza las opciones, el estado compartido y las validaciones de paginación. |
+| `SharedPaginationComponent` | Representa visualmente los controles y emite eventos. |
+| Componente padre | Gestiona la página actual, las peticiones HTTP y la actualización de los datos. |
+
+### Flujo de funcionamiento
+
+```text
+             COMPONENTE PADRE
+                    |
+                    |
+          Solicita datos al backend
+                    |
+                    v
+              BACKEND API
+                    |
+                    |
+          Devuelve PageResponse
+                    |
+                    v
+             COMPONENTE PADRE
+                    |
+          Actualiza los metadatos
+                    |
+          +---------+----------+
+          |                    |
+          v                    v
+   PaginationService    PageHeaderService
+          |
+          |
+   Calcula las opciones
+          |
+          v
+ SharedPaginationComponent
+          |
+          |
+   Emite pageChange o
+   pageSizeChange
+          |
+          v
+     COMPONENTE PADRE
+          |
+          |
+     Nueva petición HTTP
 ```
 
 ## Uso básico
@@ -50,8 +119,9 @@ Los cambios de página y tamaño se notifican al padre mediante sus outputs.
 ### 1. Importar el componente
 
 ```typescript
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
+import { PaginationService } from '@shared/servicies/pagination/pagination.service';
 
 @Component({
   selector: 'app-example-list',
@@ -59,31 +129,39 @@ import { PaginationComponent } from '@shared/components/pagination/pagination.co
   imports: [
     PaginationComponent
   ],
+  providers: [
+    PaginationService
+  ],
   templateUrl: './example-list.component.html'
 })
 export class ExampleListComponent {
+
+  protected readonly paginationService = inject(PaginationService);
+
   // Implementación del componente padre.
 }
 ```
+
+**Importante:** proporcionar `PaginationService` en el componente padre permite que cada listado tenga su propio estado de paginación. Aunque el servicio dispone de `providedIn: 'root'`, esta configuración crea una instancia independiente para el listado.
 
 ### 2. Añadirlo al HTML
 
 ```html
 <shared-pagination
   [currentPage]="currentPage()"
-  [pageSize]="pageSize()"
-  [totalItems]="totalItems()"
+  [pageSize]="paginationService.pageSize()"
+  [totalItems]="paginationService.totalItems()"
   [totalPages]="totalPages()"
   [hasPrevious]="hasPrevious()"
   [hasNext]="hasNext()"
   [loading]="loading()"
-  [pageSizeOptions]="pageSizeOptions()"
+  [pageSizeOptions]="paginationService.pageSizeOptions()"
   (pageChange)="changePage($event)"
   (pageSizeChange)="changePageSize($event)"
 />
 ```
 
-El componente padre es responsable de mantener el estado de paginación y actualizar los datos cuando se produce un cambio.
+El componente padre obtiene las opciones dinámicas directamente desde `PaginationService`, sin necesidad de implementar un `computed` adicional.
 
 ---
 
@@ -113,40 +191,37 @@ El componente padre es responsable de mantener el estado de paginación y actual
 
 ```typescript
 readonly currentPage = signal(0);
-readonly pageSize = signal(10);
-readonly totalItems = signal(100);
 readonly totalPages = signal(10);
 
 readonly hasPrevious = signal(false);
 readonly hasNext = signal(true);
 readonly loading = signal(false);
-
-readonly pageSizeOptions = signal<number[]>([
-  5, 10, 20, 50, 100
-]);
 ```
+
+El tamaño de página, el total de registros y las opciones disponibles se obtienen desde `PaginationService`.
 
 ---
 
 ## Integración con Signals
 
-El componente de paginación no mantiene un estado independiente. El componente padre controla los valores mediante Signals.
+El componente de paginación no mantiene un estado independiente. El componente padre controla la navegación mediante Signals y utiliza `PaginationService` para centralizar las operaciones comunes.
 
 ### Cambiar de página
 
 ```typescript
 /**
- * Cambia a la página solicitada.
+ * Cambia a la página solicitada desde el componente de paginación.
  *
  * @param page Índice de la página de destino (base cero).
  */
 protected changePage(page: number): void {
   if (
-    !Number.isInteger(page) ||
-    page < 0 ||
-    page >= this.totalPages() ||
-    this.loading() ||
-    page === this.currentPage()
+    !this.paginationService.canChangePage(
+      page,
+      this.currentPage(),
+      this.totalPages(),
+      this.loading()
+    )
   ) {
     return;
   }
@@ -160,31 +235,160 @@ protected changePage(page: number): void {
 
 ```typescript
 /**
- * Actualiza el número de elementos mostrados por página.
+ * Actualiza el tamaño de página seleccionado.
  *
  * Al modificar el tamaño, se vuelve a la primera página
  * para evitar solicitar una página que ya no exista.
  *
- * @param size Nuevo número de elementos por página.
+ * @param size Nuevo tamaño de página.
  */
 protected changePageSize(size: number): void {
   if (
-    !Number.isInteger(size) ||
-    size < 1 ||
-    size > 100 ||
-    this.loading()
+    !this.paginationService.canChangePageSize(
+      size,
+      this.paginationService.pageSize(),
+      this.loading()
+    )
   ) {
     return;
   }
 
-  if (this.pageSize() === size) {
-    return;
-  }
-
-  this.pageSize.set(size);
+  this.paginationService.setPageSize(size);
   this.currentPage.set(0);
 
   this.loadData();
+}
+```
+
+---
+
+## PaginationService
+
+Servicio encargado de centralizar la configuración, el estado y las operaciones comunes de paginación.
+
+Sus responsabilidades principales son:
+
+- Mantener el número total de registros.
+- Mantener el tamaño de página seleccionado.
+- Calcular dinámicamente las opciones disponibles.
+- Validar los cambios de página.
+- Validar los cambios de tamaño de página.
+- Aplicar el límite máximo permitido.
+
+### Configuración
+
+```typescript
+/** Tamaños de página disponibles por defecto. */
+private readonly DEFAULT_PAGE_SIZE_OPTIONS: number[] = [5, 10, 20, 50];
+
+/** Tamaño máximo de página permitido. */
+readonly MAX_PAGE_SIZE = 100;
+```
+
+### Estado mediante Signals
+
+```typescript
+/** Número total de registros. */
+readonly totalItems = signal<number>(0);
+
+/** Tamaño de página seleccionado. */
+readonly pageSize = signal<number>(10);
+```
+
+### Opciones dinámicas
+
+La propiedad `pageSizeOptions` utiliza `computed()` para calcular las opciones disponibles en función del total de registros y del tamaño seleccionado.
+
+```typescript
+readonly pageSizeOptions = computed<number[]>(() => {
+  const total = this.totalItems();
+  const currentSize = this.pageSize();
+
+  const options = this.DEFAULT_PAGE_SIZE_OPTIONS.filter(
+    size => size <= this.MAX_PAGE_SIZE && size < total
+  );
+
+  if (total > 0 && total <= this.MAX_PAGE_SIZE) {
+    options.push(total);
+  }
+
+  options.push(currentSize);
+
+  return [...new Set(options)].sort((a, b) => a - b);
+});
+```
+
+Ejemplos de comportamiento:
+
+| Total de registros | Opciones calculadas |
+|---:|---|
+| 3 | `[3, 10]` |
+| 13 | `[5, 10, 13]` |
+| 35 | `[5, 10, 20, 35]` |
+| 80 | `[5, 10, 20, 50, 80]` |
+| 150 | `[5, 10, 20, 50]` |
+
+El tamaño actualmente seleccionado se conserva siempre, aunque no esté incluido en las opciones predeterminadas.
+
+### Validación de cambios de página
+
+```typescript
+canChangePage(
+  page: number,
+  currentPage: number,
+  totalPages: number,
+  loading: boolean
+): boolean {
+  return (
+    Number.isInteger(page) &&
+    page >= 0 &&
+    page < totalPages &&
+    page !== currentPage &&
+    !loading
+  );
+}
+```
+
+### Validación de cambios de tamaño
+
+```typescript
+canChangePageSize(
+  size: number,
+  currentSize: number,
+  loading: boolean
+): boolean {
+  return (
+    Number.isInteger(size) &&
+    size >= 1 &&
+    size <= this.MAX_PAGE_SIZE &&
+    size !== currentSize &&
+    !loading
+  );
+}
+```
+
+### Actualización del total de registros
+
+```typescript
+setTotalItems(total: number): void {
+  this.totalItems.set(Math.max(0, total));
+}
+```
+
+### Actualización del tamaño de página
+
+```typescript
+setPageSize(size: number): boolean {
+  if (
+    !Number.isInteger(size) ||
+    size < 1 ||
+    size > this.MAX_PAGE_SIZE
+  ) {
+    return false;
+  }
+
+  this.pageSize.set(size);
+  return true;
 }
 ```
 
@@ -239,19 +443,23 @@ export interface PageResponse<T> {
 
 ### Actualizar el estado con la respuesta
 
+El componente padre actualiza los registros y los metadatos recibidos del backend.
+
 ```typescript
 /**
  * Actualiza los datos y metadatos de paginación.
  *
  * @param response Respuesta paginada del backend.
  */
-private updatePagination(response: PageResponse<FunctionalRoleBasic>): void {
+private updatePagination(
+  response: PageResponse<FunctionalRoleBasic>
+): void {
   this.functionalRoleBasicList.set(response.content);
 
   this.currentPage.set(response.page);
-  this.pageSize.set(response.size);
+  this.paginationService.setPageSize(response.size);
+  this.paginationService.setTotalItems(response.totalElements);
 
-  this.totalItems.set(response.totalElements);
   this.totalPages.set(response.totalPages);
 
   this.hasPrevious.set(response.hasPrevious);
@@ -294,7 +502,7 @@ private loadData(): void {
   this.functionalRoleService.findAllFunctionalRoleBasic(
     false,
     this.currentPage(),
-    this.pageSize()
+    this.paginationService.pageSize()
   )
   .pipe(
     finalize(() => this.loading.set(false))
@@ -312,29 +520,19 @@ private loadData(): void {
 
 ### 1. Tamaño de página
 
-El input `pageSizeOptions` permite personalizar las opciones disponibles en el selector.
+El servicio permite configurar los tamaños predeterminados y el máximo permitido.
+
+Por defecto:
 
 ```typescript
-readonly pageSizeOptions = signal<number[]>([
-  5,
-  10,
-  20,
-  50,
-  100
-]);
+private readonly DEFAULT_PAGE_SIZE_OPTIONS: number[] = [5, 10, 20, 50];
+
+readonly MAX_PAGE_SIZE = 100;
 ```
 
-Por ejemplo, para mostrar únicamente 10, 25 y 50 elementos:
+Para modificar las opciones, basta con actualizar la configuración del servicio.
 
-```typescript
-readonly pageSizeOptions = signal<number[]>([
-  10,
-  25,
-  50
-]);
-```
-
-El componente padre debe asegurarse de que las opciones sean compatibles con las restricciones del backend.
+El componente padre no necesita implementar su propio `computed` ni mantener un array independiente de opciones.
 
 ### 2. Estado de carga
 
@@ -403,16 +601,20 @@ El componente utiliza `w-full` y `min-w-0` para adaptarse al ancho del contenedo
 
 2. **Responsabilidad del padre:** el componente no realiza peticiones HTTP, no administra caché y no modifica los datos de la lista.
 
-3. **Estado sincronizado:** los valores de página y tamaño deben actualizarse con la respuesta del backend.
+3. **Estado de paginación:** `PaginationService` centraliza el total de registros y el tamaño de página. El componente padre conserva el control de la página actual y de los metadatos de navegación.
 
-4. **Cambio de tamaño:** cuando se modifica `pageSize`, se recomienda volver a la primera página.
+4. **Opciones dinámicas:** `pageSizeOptions` se calcula automáticamente según el total de registros y el tamaño seleccionado.
 
-5. **Carga:** el padre debe actualizar `loading` durante las peticiones para evitar interacciones simultáneas.
+5. **Cambio de tamaño:** cuando se modifica `pageSize`, se recomienda volver a la primera página.
 
-6. **Validación:** el backend sigue siendo responsable de validar los parámetros de paginación.
+6. **Carga:** el padre debe actualizar `loading` durante las peticiones para evitar interacciones simultáneas.
 
-7. **Contenedor:** el componente debe colocarse dentro de un contenedor que permita ocupar el ancho disponible, evitando restricciones de anchura innecesarias.
+7. **Validación:** el servicio centraliza las validaciones del cliente, pero el backend sigue siendo responsable de validar los parámetros de paginación.
+
+8. **Aislamiento:** cuando cada listado debe mantener su propio estado, `PaginationService` debe proporcionarse en el componente padre mediante `providers: [PaginationService]`.
+
+9. **Contenedor:** el componente debe colocarse dentro de un contenedor que permita ocupar el ancho disponible, evitando restricciones de anchura innecesarias.
 
 ---
 
-**Resumen:** `SharedPaginationComponent` es un componente presentacional reutilizable. Centraliza la interfaz y la interacción de paginación, mientras que cada componente padre conserva el control sobre los datos, las peticiones y el estado de la paginación.
+**Resumen:** `SharedPaginationComponent` es un componente presentacional reutilizable. `PaginationService` centraliza las opciones, el estado compartido y las validaciones, mientras que cada componente padre conserva el control de la navegación, las peticiones HTTP y la actualización de los datos.

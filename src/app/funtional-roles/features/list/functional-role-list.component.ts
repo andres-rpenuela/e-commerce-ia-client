@@ -1,12 +1,11 @@
 
 import {
   Component,
-  computed,
   DestroyRef,
   effect,
   inject,
   OnInit,
-  signal
+  signal,
 } from '@angular/core';
 
 import { Router } from '@angular/router';
@@ -20,6 +19,8 @@ import { FunctionalRoleBasic } from '../../models/functional-role.model';
 
 import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/http-error-handler.service';
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
+import { ConfirmDialogService } from '@shared/servicies/confirm-dialog/confirm-dialog.service';
+import { PaginationService } from '@shared/servicies/pagination/pagination.service';
 
 import { PageResponse } from '@shared/models/page-response.model';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
@@ -30,20 +31,18 @@ import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-page-header.component';
 import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
-import { PaginationService } from '@shared/servicies/pagination/pagination';
 import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
-import { ConfirmDialogService } from '@shared/servicies/confirm-dialog/confirm-dialog.service';
 
 /**
  * Componente encargado de mostrar y gestionar el listado
  * paginado de roles funcionales.
  *
- * <p>Permite consultar los roles funcionales mediante paginación
+ * Permite consultar los roles funcionales mediante paginación
  * en servidor, modificar el tamaño de página y navegar entre
- * las páginas disponibles.</p>
+ * las páginas disponibles.
  *
- * <p>También sincroniza la información del listado con la cabecera
- * compartida mediante {@link PageHeaderService}.</p>
+ * También sincroniza la información del listado con la cabecera
+ * compartida mediante {@link PageHeaderService}.
  *
  * @author Andrés Ruiz Peñuela
  * @since 1.0.0
@@ -59,10 +58,12 @@ import { ConfirmDialogService } from '@shared/servicies/confirm-dialog/confirm-d
     PaginationComponent,
     ConfirmDialogComponent,
   ],
+  providers: [PaginationService],
   templateUrl: './functional-role-list.component.html',
   styleUrl: './functional-role-list.component.css',
 })
 export default class FunctionalRoleListComponent implements OnInit {
+
   // ============================================================
   // DEPENDENCIES
   // ============================================================
@@ -73,8 +74,8 @@ export default class FunctionalRoleListComponent implements OnInit {
   /** Servicio encargado de gestionar la información de la cabecera. */
   protected readonly pageHeaderService = inject(PageHeaderService);
 
-  /** Servicio para la gestion de paginacion */
-  private readonly paginationService = inject(PaginationService);
+  /** Servicio encargado de gestionar la paginación. */
+  protected readonly paginationService = inject(PaginationService);
 
   /** Servicio compartido encargado de gestionar los errores HTTP. */
   private readonly httpErrorHandler = inject(HttpErrorHandlerService);
@@ -85,6 +86,10 @@ export default class FunctionalRoleListComponent implements OnInit {
   /** Referencia utilizada para gestionar la destrucción del componente. */
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Servicio encargado de gestionar los diálogos de confirmación. */
+  private readonly confirmDialogService = inject(ConfirmDialogService);
+
+
   // ============================================================
   // STATE
   // ============================================================
@@ -94,12 +99,6 @@ export default class FunctionalRoleListComponent implements OnInit {
 
   /** Número de página actual. La primera página corresponde al índice 0. */
   readonly currentPage = signal<number>(0);
-
-  /** Número máximo de elementos que se solicitan por página. */
-  readonly pageSize = signal<number>(10);
-
-  /** Número total de roles funcionales existentes en el backend. */
-  readonly totalItems = signal<number>(0);
 
   /** Número total de páginas disponibles. */
   readonly totalPages = signal<number>(0);
@@ -113,7 +112,7 @@ export default class FunctionalRoleListComponent implements OnInit {
   /** Indica si existe una petición HTTP en curso. */
   readonly loading = signal<boolean>(false);
 
-  private readonly confirmDialogService =  inject(ConfirmDialogService);
+
   // ============================================================
   // CONSTANTS
   // ============================================================
@@ -124,82 +123,21 @@ export default class FunctionalRoleListComponent implements OnInit {
   /** Modos de formulario disponibles en la aplicación. */
   protected readonly FormMode = FormMode;
 
-  /** Carga de la libreria de Mach */
-  protected readonly Math = Math;
-
-  /** Tamaño máximo de página admitido por la paginación del backend. */
-  private readonly MAX_PAGE_SIZE = 100;
-
-  /** Tamaños de página habituales disponibles para el usuario. */
-  private readonly DEFAULT_PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100];
-
-  // ============================================================
-  // COMPUTED
-  // ============================================================
-
-  /**
-   * Opciones disponibles para seleccionar el tamaño de página.
-   *
-   * <p>Las opciones se calculan dinámicamente en función del número
-   * total de registros.</p>
-   *
-   * <p>Cuando el total de registros es inferior al máximo permitido,
-   * también se ofrece la posibilidad de mostrar todos los elementos
-   * en una única página.</p>
-   *
-   * <p>Se conserva siempre el tamaño actualmente seleccionado para
-   * evitar que desaparezca del selector mientras se actualizan
-   * los datos.</p>
-   */
-  readonly pageSizeOptions = computed<number[]>(() => {
-    const total = this.totalItems();
-    const currentSize = this.pageSize();
-
-    const options = this.DEFAULT_PAGE_SIZE_OPTIONS.filter(
-      (size) => size <= this.MAX_PAGE_SIZE && size < total,
-    );
-
-    if (total > 0 && total <= this.MAX_PAGE_SIZE) {
-      options.push(total);
-    }
-
-    options.push(currentSize);
-
-    return [...new Set(options)].sort((a, b) => a - b);
-  });
-
-  /**
-   * Primer elemento que se muestra en la página actual.
-   *
-   * <p>Si no existen registros, devuelve 0.</p>
-   */
-  readonly firstItem = computed(() =>
-    this.totalItems() === 0 ? 0 : this.currentPage() * this.pageSize() + 1,
-  );
-
-  /**
-   * Último elemento que se muestra en la página actual.
-   *
-   * <p>El resultado nunca supera el número total de registros.</p>
-   */
-  readonly lastItem = computed(() =>
-    Math.min((this.currentPage() + 1) * this.pageSize(), this.totalItems()),
-  );
-
   // ============================================================
   // CONSTRUCTOR
   // ============================================================
 
   constructor() {
+
     /**
      * Sincroniza los datos de paginación y el estado de carga
      * con la cabecera compartida.
      *
-     * <p>El total mostrado corresponde al número total de registros
-     * del backend, no al número de elementos de la página actual.</p>
+     * El total mostrado corresponde al número total de registros
+     * del backend, no al número de elementos de la página actual.
      */
     effect(() => {
-      const totalItems = this.totalItems();
+      const totalItems = this.paginationService.totalItems();
       const loading = this.loading();
 
       this.pageHeaderService.setHeader({
@@ -208,7 +146,6 @@ export default class FunctionalRoleListComponent implements OnInit {
         subtitle: 'functionalRole.list.subtitle',
         totalItems,
         loading,
-
         actions: [
           {
             type: PageHeaderActionType.CREATE,
@@ -230,19 +167,21 @@ export default class FunctionalRoleListComponent implements OnInit {
     /**
      * Escucha las acciones emitidas desde la cabecera compartida.
      *
-     * <p>La acción REFRESH fuerza una nueva consulta al backend,
-     * conservando la página y el tamaño seleccionados.</p>
+     * La acción REFRESH fuerza una nueva consulta al backend,
+     * conservando la página y el tamaño seleccionados.
      */
     this.pageHeaderService.actionTriggered$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((action) => {
         switch (action.type) {
+
           case PageHeaderActionType.REFRESH:
             this.loadFunctionalRoles(true);
             break;
 
           case PageHeaderActionType.DELETE:
-            // TODO: Implementar la eliminación de roles funcionales.
+            // TODO: Implementar la eliminación desde la cabecera
+            // si esta acción forma parte de las acciones disponibles.
             break;
         }
       });
@@ -256,6 +195,7 @@ export default class FunctionalRoleListComponent implements OnInit {
     });
   }
 
+
   // ============================================================
   // LIFECYCLE
   // ============================================================
@@ -263,80 +203,63 @@ export default class FunctionalRoleListComponent implements OnInit {
   /**
    * Inicializa el componente.
    *
-   * <p>Solicita la primera página de roles funcionales al backend.</p>
+   * Solicita la primera página de roles funcionales al backend.
    *
    * @returns void
-   * @since 1.0.0
    */
   ngOnInit(): void {
     this.loadFunctionalRoles();
   }
 
-  /**
-   * Solicita confirmación antes de eliminar un rol funcional.
-   */
-  async deleteFunctionalRole(): Promise<void> {
-
-    const confirmed = await this.confirmDialogService.confirm({
-      title: 'Eliminar rol funcional',
-      message: '¿Estás seguro de que deseas eliminar este rol funcional? Esta acción no se puede deshacer.',
-      confirmLabel: 'Eliminar',
-      cancelLabel: 'Cancelar',
-      confirmVariant: 'danger'
-    });
-
-    if (!confirmed) {
-      return;
-    }
-
-    // Ejecutar eliminación mediante el servicio correspondiente.
-    // this.functionalRoleService.delete(...);
-  }
 
   // ============================================================
   // ACTIONS
   // ============================================================
 
   /**
-   * Navigates to the functional role detail page.
+   * Navega a la vista de detalle de un rol funcional.
    *
-   * @param id Functional role identifier.
+   * @param id Identificador del rol funcional.
    */
-  onShow(id: number): void {
+  protected onShow(id: number): void {
     this.router.navigate(['/functional-role/show', id]);
   }
 
   /**
-   * Navigates to the functional role edit page.
+   * Navega a la vista de edición de un rol funcional.
    *
-   * @param id Functional role identifier.
+   * @param id Identificador del rol funcional.
    */
-  onEdit(id: number): void {
+  protected onEdit(id: number): void {
     this.router.navigate(['/functional-role/edit', id]);
   }
 
   /**
-   * Solicita confirmación antes de eliminar un rol técnico.
+   * Solicita confirmación antes de eliminar un rol funcional.
    *
-   * @param id Identificador del rol técnico.
+   * @param id Identificador del rol funcional.
+   * @returns Promise que finaliza cuando se completa la confirmación.
    */
-  async onDelete(id: number): Promise<void> {
+  protected async onDelete(id: number): Promise<void> {
 
     const confirmed = await this.confirmDialogService.confirm({
-      title: 'Eliminar rol funcional',
-      message: '¿Estás seguro de que deseas eliminar este rol técnico? Esta acción no se puede deshacer.',
-      confirmLabel: 'Eliminar',
-      cancelLabel: 'Cancelar',
-      confirmVariant: 'danger'
+      title: 'functionalRole.confirm.delete.title',
+      message: 'functionalRole.confirm.delete.message',
+      confirmLabel: 'common.actions.delete',
+      cancelLabel: 'common.actions.cancel',
+      confirmVariant: 'danger',
     });
 
     if (!confirmed) {
       return;
     }
 
-    // Ejecutar eliminación.
-    //this.functionalRoleService.delete(id);
+    // TODO: Conectar con el método real de eliminación.
+    // Una vez confirmada la acción:
+    // this.functionalRoleService.delete(id).subscribe(...);
   }
+
+
   // ============================================================
   // NAVIGATION
   // ============================================================
@@ -345,11 +268,11 @@ export default class FunctionalRoleListComponent implements OnInit {
    * Navega al formulario de creación de un rol funcional.
    *
    * @returns void
-   * @since 1.0.0
    */
   protected onCreate(): void {
     this.router.navigate(['/functional-role/create']);
   }
+
 
   // ============================================================
   // PAGINATION
@@ -361,38 +284,50 @@ export default class FunctionalRoleListComponent implements OnInit {
    * @param page Índice de la página de destino (base cero).
    */
   protected changePage(page: number): void {
+
     if (
       !this.paginationService.canChangePage(
         page,
         this.currentPage(),
         this.totalPages(),
-        this.loading(),
+        this.loading()
       )
     ) {
       return;
     }
 
     this.currentPage.set(page);
+
     this.loadFunctionalRoles();
   }
 
   /**
    * Actualiza el tamaño de página seleccionado.
    *
-   * Al modificar el tamaño, se vuelve a la primera página.
+   * Al modificar el tamaño, se vuelve a la primera página
+   * para evitar solicitar una página que ya no exista.
    *
    * @param size Nuevo tamaño de página.
    */
   protected changePageSize(size: number): void {
-    if (!this.paginationService.canChangePageSize(size, this.pageSize(), this.loading())) {
+
+    if (
+      !this.paginationService.canChangePageSize(
+        size,
+        this.paginationService.pageSize(),
+        this.loading()
+      )
+    ) {
       return;
     }
 
-    this.pageSize.set(size);
+    this.paginationService.setPageSize(size);
+
     this.currentPage.set(0);
 
     this.loadFunctionalRoles();
   }
+
 
   // ============================================================
   // PRIVATE METHODS
@@ -402,17 +337,16 @@ export default class FunctionalRoleListComponent implements OnInit {
    * Recupera los roles funcionales correspondientes a la página
    * y al tamaño actualmente seleccionados.
    *
-   * <p>La respuesta del backend contiene tanto los elementos de
-   * la página actual como los metadatos de paginación.</p>
+   * La respuesta del backend contiene tanto los elementos de
+   * la página actual como los metadatos de paginación.
    *
-   * <p>Cuando {@code forceRefresh} es true, se solicita al servicio
-   * que omita la caché y consulte nuevamente el backend.</p>
+   * Cuando forceRefresh es true, se solicita al servicio
+   * que omita la caché y consulte nuevamente el backend.
    *
-   * @param forceRefresh indica si debe forzarse una consulta HTTP
-   * @returns void
-   * @since 1.0.0
+   * @param forceRefresh Indica si debe forzarse una consulta HTTP.
    */
   private loadFunctionalRoles(forceRefresh: boolean = false): void {
+
     // Evitar solicitudes simultáneas desde el componente.
     if (this.loading()) {
       return;
@@ -421,32 +355,35 @@ export default class FunctionalRoleListComponent implements OnInit {
     this.loading.set(true);
 
     this.functionalRoleService
-      .findAllFunctionalRoleBasic(forceRefresh, this.currentPage(), this.pageSize())
-      .pipe(finalize(() => this.loading.set(false)))
+      .findAllFunctionalRoleBasic(
+        forceRefresh,
+        this.currentPage(),
+        this.paginationService.pageSize()
+      )
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false))
+      )
       .subscribe({
+
         /**
          * Actualiza el listado y los metadatos de paginación
          * con la respuesta recibida del backend.
          */
         next: (response: PageResponse<FunctionalRoleBasic>) => {
-          console.log('PAGINATION RESPONSE', {
-            requestedPageSize: this.pageSize(),
-            responseSize: response.size,
-            contentLength: response.content.length,
-            totalElements: response.totalElements,
-            totalPages: response.totalPages,
-          });
 
           // Actualizar los elementos de la página actual.
           this.functionalRoleBasicList.set(response.content);
 
-          // Actualizar los metadatos de paginación.
+          // Actualizar la página actual.
           this.currentPage.set(response.page);
-          this.pageSize.set(response.size);
 
-          this.totalItems.set(response.totalElements);
+          // Actualizar el estado centralizado de paginación.
+          this.paginationService.setPageSize(response.size);
+          this.paginationService.setTotalItems(response.totalElements);
+
+          // Actualizar los metadatos de navegación.
           this.totalPages.set(response.totalPages);
-
           this.hasPrevious.set(response.hasPrevious);
           this.hasNext.set(response.hasNext);
         },

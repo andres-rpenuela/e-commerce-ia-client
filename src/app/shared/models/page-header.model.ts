@@ -19,7 +19,7 @@ export interface PageHeaderAction {
   icon?: IconFontAwesome;
 
   /** Ruta de navegación. */
-  route: string;
+  route?: string;
 
   /** Estilo visual de la acción. */
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost';

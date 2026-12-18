@@ -35,39 +35,32 @@ export default class FunctionalRolePageComponent {
    * Header Magnament
    */
   get icon() {
-    return this.pageHeaderService.header().icon ?? ICON_SOLID.SHIELD_HALVED;
+    return this.pageHeaderService.header().icon || ICON_SOLID.SHIELD_HALVED;
   }
   get title() {
-    return this.pageHeaderService.header().title ?? 'functional-role.title';
+    return this.pageHeaderService.header().title || 'functional-role.title';
   }
 
   get subtitle() {
-    return this.pageHeaderService.header().subtitle ?? 'functional-role.subtitle';
+    return this.pageHeaderService.header().subtitle || 'functional-role.subtitle';
   }
 
   get totalItems() {
-    return this.pageHeaderService.header().totalItems ?? 0;
+    return this.pageHeaderService.header().totalItems || 0;
   }
 
   get formMode() {
-    return this.pageHeaderService.header().formMode ?? FormMode.SHOW;
+    return this.pageHeaderService.header().formMode || FormMode.SHOW;
   }
 
   get actions(): PageHeaderAction[] {
-    return this.pageHeaderService.header().actions ?? [];
+    return this.pageHeaderService.header().actions || [];
   }
 
   get isLoading() {
-    return this.pageHeaderService.header().loading ?? false;
+    return this.pageHeaderService.header().loading || false;
   }
 
-  protected findAll(): void {
-    // Recargar el listado de roles funcionales.
-  }
-
-  protected deleteFunctionalRole(): void {
-    // Gestionar la eliminación del rol funcional.
-  }
   protected readonly PageHeaderActionType = PageHeaderActionType;
 
 }

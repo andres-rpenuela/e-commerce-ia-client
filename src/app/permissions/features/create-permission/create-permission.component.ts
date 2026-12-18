@@ -1,4 +1,4 @@
-import { Component, effect, inject, OnInit, Signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, OnInit, Signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { TranslatePipe } from '@ngx-translate/core';
@@ -12,13 +12,16 @@ import { PermissionService } from '../../services/permission.service';
 import { PERMISSION_ACTION_MAP, PermissionAction } from '@shared/types/permission.type';
 import { distinctUntilChanged, finalize, of, startWith, switchMap } from 'rxjs';
 import { PermissionBasic } from '../../models/permission-basic.model';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
 import { ToastService } from '@shared/servicies/toast/toast-service';
 import { Router } from '@angular/router';
 import { LoadingService } from '@shared/servicies/loading/loading.service';
 import { CreatePermissionCommand } from '../../models/create-permission-command.model';
 import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
+import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
+import { FormMode } from '@shared/types/form-mode.type';
+import { PageHeaderActionType } from '@shared/types/page-header-action.type';
 
 @Component({
   selector: 'app-create-permission',
@@ -37,15 +40,38 @@ import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
   ],
 })
 export class CreatePermissionComponent implements OnInit {
-  protected readonly actions: [PermissionAction, string][] = Array.from(
-    PERMISSION_ACTIONS.entries(),
-  );
+  // ============================================================
+  // DEPENDENCIES
+  // ============================================================
 
   private readonly _router = inject(Router);
   private readonly _formBuilder: FormBuilder = inject(FormBuilder);
   private readonly _toastService = inject(ToastService);
   private readonly _permissionService: PermissionService = inject(PermissionService);
   private readonly _loadingService = inject(LoadingService);
+
+  /** Servicio encargado de gestionar la información de la cabecera. */
+  protected readonly pageHeaderService = inject(PageHeaderService);
+  /** Referencia utilizada para gestionar la destrucción del componente. */
+  private readonly destroyRef = inject(DestroyRef);
+
+  // ============================================================
+  // CONSTANTS
+  // ============================================================
+
+  /** Catálogo de iconos utilizados en el componente. */
+  protected readonly ICON_SOLID = ICON_SOLID;
+
+  /** Modos de formulario disponibles en la aplicación. */
+  protected readonly FormMode = FormMode;
+
+  protected readonly actions: [PermissionAction, string][] = Array.from(
+    PERMISSION_ACTIONS.entries(),
+  );
+
+  // ============================================================
+  // FORM
+  // ============================================================
 
   readonly permissionForm = this._formBuilder.group({
     code: ['', [Validators.required, Validators.maxLength(100), Validators.minLength(3)]],
@@ -80,6 +106,45 @@ export class CreatePermissionComponent implements OnInit {
       } else if (!hasCandidates && parentControl.enabled) {
         parentControl.disable();
       }
+
+      this.pageHeaderService.setHeader({
+        icon: ICON_SOLID.SHIELD_HALVED,
+        title: 'permissions.create.title',
+        subtitle: 'permissions.create.subtitle',
+        formMode: FormMode.CREATE,
+        actions: [
+          {
+            type: PageHeaderActionType.BACK,
+            label: 'common.actions.back',
+            route: '/permissions/list',
+            variant: 'outline',
+          },
+        ],
+      });
+    });
+
+    /**
+     * Escucha las acciones emitidas desde la cabecera compartida.
+     *
+     * La acción REFRESH fuerza una nueva consulta al backend,
+     * solicitando la actualización de la estructura de permisos.
+     */
+    this.pageHeaderService.actionTriggered$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((action) => {
+        switch (action.type) {
+          case PageHeaderActionType.REFRESH:
+            console.log('Acción REFRESH recibida');
+            // no implemet
+            break;
+        }
+      });
+    /**
+     * Limpia la información de la cabecera cuando se destruye
+     * el componente para evitar conservar datos de esta vista.
+     */
+    this.destroyRef.onDestroy(() => {
+      this.pageHeaderService.clear();
     });
   }
 
@@ -157,6 +222,4 @@ export class CreatePermissionComponent implements OnInit {
   hasError(nameField: string, errorCode: string): boolean | undefined {
     return this.fieldForm(nameField!)?.hasError(errorCode);
   }
-
-  protected readonly ICON_SOLID = ICON_SOLID;
 }
