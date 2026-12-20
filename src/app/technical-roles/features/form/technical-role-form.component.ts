@@ -103,19 +103,6 @@ export default class TechnicalRoleFormComponent implements OnInit {
   // ---------------------------------------------------------
   // Mensajes de traduccion dinamios
   // ---------------------------------------------------------
-  readonly titleKey = computed(() => {
-    switch (this.mode()) {
-      case FormMode.CREATE:
-        return TECHNICAL_ROLE_TRANSLATION.TITLE_CREATE;
-
-      case FormMode.EDIT:
-        return TECHNICAL_ROLE_TRANSLATION.TITLE_EDIT;
-
-      default:
-        throw new Error(`Unsupported form mode: ${this.mode()}`);
-    }
-  });
-
   readonly submitKey = computed(() => {
     return this.isCreating() ? 'common.actions.create' : 'common.actions.save';
   });
@@ -179,7 +166,7 @@ export default class TechnicalRoleFormComponent implements OnInit {
             {
               type: PageHeaderActionType.DELETE,
               label: 'common.actions.delete',
-              variant: 'outline',
+              variant: 'danger',
             }
           ],
         });

@@ -121,7 +121,7 @@ Los cambios de página y tamaño se notifican al padre mediante sus outputs.
 ```typescript
 import { Component, inject } from '@angular/core';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
-import { PaginationService } from '@shared/servicies/pagination/pagination.service';
+import { PaginationService } from '@shared/servicies/pagination/pagination.services';
 
 @Component({
   selector: 'app-example-list',

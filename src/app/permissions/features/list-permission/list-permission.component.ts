@@ -141,7 +141,7 @@ export class ListPermissionComponent implements OnInit {
         title: 'permissions.list.title',
         subtitle: 'permissions.list.subtitle',
         totalItems,
-        loading,
+        loading: this.loading(),
         actions: [
           {
             type: PageHeaderActionType.CREATE,

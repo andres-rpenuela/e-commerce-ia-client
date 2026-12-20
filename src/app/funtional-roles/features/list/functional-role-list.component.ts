@@ -254,9 +254,12 @@ export default class FunctionalRoleListComponent implements OnInit {
       return;
     }
 
-    // TODO: Conectar con el método real de eliminación.
-    // Una vez confirmada la acción:
-    // this.functionalRoleService.delete(id).subscribe(...);
+    this.functionalRoleService.delete(id).subscribe({
+      next: () => {
+        this.loadFunctionalRoles(true);
+      },
+      error: (error) => this.httpErrorHandler.handle(error),
+    });
   }
 
 

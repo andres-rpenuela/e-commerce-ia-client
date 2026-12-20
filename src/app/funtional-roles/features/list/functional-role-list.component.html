@@ -2,44 +2,50 @@
 <!-- ================================================= -->
 <!-- CONTENT                                           -->
 <!-- ================================================= -->
+<section
+  class="mt-6 overflow-hidden rounded-2xl border border-default
+         bg-neutral-primary shadow-sm"
+>
+  @if (loading()) {
 
-@if (loading()) {
+    <!-- Loading state -->
+    <div class="flex min-h-72 flex-col items-center justify-center gap-4 rounded-2xl border border-default bg-neutral-primary p-8">
+      <shared-spinner label="spinner.label.loading.functional-roles" />
 
-  <!-- Loading state -->
-  <div class="flex min-h-72 flex-col items-center justify-center gap-4 rounded-2xl border border-default bg-neutral-primary p-8">
-    <shared-spinner label="spinner.label.loading.functional-roles" />
+      <p class="text-sm text-muted">
+        {{ 'spinner.label.loading.functional-roles' | translate }}
+      </p>
+    </div>
 
-    <p class="text-sm text-muted">
-      {{ 'spinner.label.loading.functional-roles' | translate }}
-    </p>
-  </div>
+  } @else {
 
-} @else {
-
-  @if (functionalRoleBasicList().length > 0) {
-
-    <!-- ================================================= -->
-      <!-- TABLE CONTAINER                                   -->
-      <!-- ================================================= -->
-
-    <section
-      class="overflow-hidden rounded-2xl border border-default
-             bg-neutral-primary shadow-sm"
-      aria-label="Functional roles"
-    >
+    @if (functionalRoleBasicList().length > 0) {
 
       <!-- ================================================= -->
-      <!-- TABLE                                             -->
-      <!-- ================================================= -->
+        <!-- TABLE CONTAINER                                   -->
+        <!-- ================================================= -->
+
+        <!--    <section-->
+        <!--      class="overflow-hidden rounded-2xl border border-default-->
+        <!--             bg-neutral-primary shadow-sm"-->
+        <!--      aria-label="Functional roles"-->
+        <!--    >-->
+
+        <!-- ================================================= -->
+        <!-- TABLE                                             -->
+        <!-- ================================================= -->
 
       <div class="overflow-x-auto">
 
         <table class="w-full min-w-[36rem] text-left text-sm">
-
           <!-- Table header -->
 
           <thead class="border-b border-default bg-neutral-secondary/60">
-          <tr>
+          <tr
+            class="border-b border-default
+                   bg-neutral-secondary/50
+                   text-xs uppercase tracking-wider text-muted"
+          >
 
             <th
               scope="col"
@@ -87,46 +93,46 @@
                            rounded-md bg-neutral-secondary px-2 py-1
                            text-xs font-medium tabular-nums text-muted"
                   >
-                    {{ role.id }}
+                    #{{ role.id }}
                   </span>
                 </td>
 
                 <!-- Name -->
 
-                <td class="px-6 py-5">
-                  <span class="font-medium text-heading">
+                <td class="px-5 py-4">
+
+                  <div class="flex min-w-0 items-center gap-3">
+
+
+                    <div
+                      class="flex size-9 shrink-0 items-center
+                           justify-center rounded-xl
+                           bg-brand/10 text-brand"
+                    >
+                      <i
+                        [class]="ICON_SOLID.SHIELD"
+                        aria-hidden="true"
+                      ></i>
+                    </div>
+                    <span class="truncate font-medium text-heading">
                     {{ role.name }}
                   </span>
+
+                  </div>
+
                 </td>
 
                 <!-- Actions -->
-
-                <!-- Actions -->
-
-                <td class="px-6 py-4">
-                  <div class="flex items-center justify-end gap-1">
-
-                    <!-- View -->
-
-                    <button
-                      type="button"
-                      class="btn btn-ghost btn-sm btn-square rounded-lg
-             text-muted hover:bg-neutral-secondary
-             hover:text-heading"
-                      [attr.aria-label]="'common.actions.view' | translate"
-                      [title]="'common.actions.view' | translate"
-                      (click)="onShow(role.id)"
-                    >
-                      <i [class]="ICON_SOLID.EYE" aria-hidden="true"></i>
-                    </button>
+                <td class="px-5 py-4">
+                  <div class="flex items-center justify-center gap-2">
 
                     <!-- Edit -->
-
                     <button
                       type="button"
-                      class="btn btn-ghost btn-sm btn-square rounded-lg
-             text-muted hover:bg-neutral-secondary
-             hover:text-heading"
+                      class="btn btn-square btn-sm btn-ghost
+                           text-muted
+                           transition-colors duration-150
+                           hover:bg-brand/10 hover:text-brand"
                       [attr.aria-label]="'common.actions.edit' | translate"
                       [title]="'common.actions.edit' | translate"
                       (click)="onEdit(role.id)"
@@ -134,13 +140,32 @@
                       <i [class]="ICON_SOLID.PENCIL" aria-hidden="true"></i>
                     </button>
 
+
+                    <!-- View -->
+
+                    <button
+                      type="button"
+                      class="btn btn-square btn-sm btn-ghost
+                           text-muted
+                           transition-colors duration-150
+                           hover:bg-neutral-tertiary
+                           hover:text-heading"
+                      [attr.aria-label]="'common.actions.view' | translate"
+                      [title]="'common.actions.view' | translate"
+                      (click)="onShow(role.id)"
+                    >
+                      <i [class]="ICON_SOLID.EYE" aria-hidden="true"></i>
+                    </button>
+
                     <!-- Delete -->
 
                     <button
                       type="button"
-                      class="btn btn-ghost btn-sm btn-square rounded-lg
-             text-muted hover:bg-red-50 hover:text-red-600
-             dark:hover:bg-red-950/30 dark:hover:text-red-400"
+                      class="btn btn-square btn-sm btn-ghost
+                       text-muted
+                       transition-colors duration-150
+                       hover:bg-neutral-tertiary
+                       hover:text-error"
                       [attr.aria-label]="'common.actions.delete' | translate"
                       [title]="'common.actions.delete' | translate"
                       (click)="onDelete(role.id)"
@@ -160,53 +185,53 @@
         </table>
 
       </div>
-    </section>
 
 
-    <!-- ================================================= -->
-    <!-- PAGINATION                                        -->
-    <!-- ================================================= -->
-
-    <shared-pagination
-      [currentPage]="currentPage()"
-      [pageSize]="paginationService.pageSize()"
-      [totalItems]="paginationService.totalItems()"
-      [totalPages]="totalPages()"
-      [hasPrevious]="hasPrevious()"
-      [hasNext]="hasNext()"
-      [loading]="loading()"
-      [pageSizeOptions]="paginationService.pageSizeOptions()"
-      (pageChange)="changePage($event)"
-      (pageSizeChange)="changePageSize($event)"
-    />
-  } @else {
-
-    <!-- ================================================= -->
-      <!-- EMPTY STATE                                       -->
       <!-- ================================================= -->
+        <!-- PAGINATION                                        -->
+        <!-- ================================================= -->
 
-    <div
-      class="flex min-h-72 flex-col items-center justify-center
-             gap-4 rounded-2xl border border-dashed
-             border-default bg-neutral-primary p-8 text-center"
-    >
+      <shared-pagination
+        [currentPage]="currentPage()"
+        [pageSize]="paginationService.pageSize()"
+        [totalItems]="paginationService.totalItems()"
+        [totalPages]="totalPages()"
+        [hasPrevious]="hasPrevious()"
+        [hasNext]="hasNext()"
+        [loading]="loading()"
+        [pageSizeOptions]="paginationService.pageSizeOptions()"
+        (pageChange)="changePage($event)"
+        (pageSizeChange)="changePageSize($event)"
+      />
+    } @else {
+
+      <!-- ================================================= -->
+        <!-- EMPTY STATE                                       -->
+        <!-- ================================================= -->
 
       <div
-        class="flex h-14 w-14 items-center justify-center
-               rounded-2xl bg-neutral-secondary"
+        class="flex min-h-72 flex-col items-center justify-center
+             gap-4 rounded-2xl border border-dashed
+             border-default bg-neutral-primary p-8 text-center"
       >
-        <i
-          [class]="ICON_SOLID.SHIELD_HALVED + ' text-2xl text-muted'"
-          aria-hidden="true"
-        ></i>
+
+        <div
+          class="flex h-14 w-14 items-center justify-center
+               rounded-2xl bg-neutral-secondary"
+        >
+          <i
+            [class]="ICON_SOLID.SHIELD_HALVED + ' text-2xl text-muted'"
+            aria-hidden="true"
+          ></i>
+        </div>
+
+        <p class="text-sm font-medium text-heading">
+          {{ 'functionalRole.list.empty' | translate }}
+        </p>
+
       </div>
 
-      <p class="text-sm font-medium text-heading">
-        {{ 'functionalRole.list.empty' | translate }}
-      </p>
-
-    </div>
+    }
 
   }
-
-}
+</section>

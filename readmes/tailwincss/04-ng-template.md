@@ -1114,7 +1114,7 @@ Vamos a utilizar una plantilla recursiva.
 import { Component, input, output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 
-import { AclTreeNode } from '@shared/models/acl-tree-node.model';
+import { AclTreeNode } from '@shared/models/acl-tree-node.models';
 
 @Component({
   selector: 'shared-acl-tree-node',
@@ -1874,7 +1874,7 @@ import { Component, input, output } from '@angular/core';
 
 import { AclTreeNodeComponent } from './acl-tree-node.components';
 
-import { AclTreeNode } from '@shared/models/acl-tree-node.model';
+import { AclTreeNode } from '@shared/models/acl-tree-node.models';
 
 @Component({
   selector: 'shared-acl-tree-node',
@@ -1999,7 +1999,7 @@ import { Component, input, output } from '@angular/core';
 
 import { AclTreeNodeComponent } from './acl-tree-node/acl-tree-node.components';
 
-import { AclTreeNode } from '@shared/models/acl-tree-node.model';
+import { AclTreeNode } from '@shared/models/acl-tree-node.models';
 
 @Component({
   selector: 'shared-acl-tree',

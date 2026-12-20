@@ -112,6 +112,7 @@ export class CreatePermissionComponent implements OnInit {
         title: 'permissions.create.title',
         subtitle: 'permissions.create.subtitle',
         formMode: FormMode.CREATE,
+        loading: this._loadingService.loading(),
         actions: [
           {
             type: PageHeaderActionType.BACK,

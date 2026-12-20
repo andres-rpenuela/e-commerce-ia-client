@@ -18,6 +18,7 @@ import { PageHeaderActionType } from '@shared/types/page-header-action.type';
     TranslatePipe,
     RouterOutlet,
     RouterLink,
+    AclPageHeaderComponent,
   ],
   selector: 'functional-role-main-page',
   styleUrl: './functional-role-page.component.css',
@@ -25,8 +26,6 @@ import { PageHeaderActionType } from '@shared/types/page-header-action.type';
 })
 export default class FunctionalRolePageComponent {
   protected readonly pageHeaderService: PageHeaderService = inject(PageHeaderService);
-
-
 
   /** Catálogo de iconos utilizados en las acciones del listado. */
   protected readonly ICON_SOLID = ICON_SOLID;
@@ -62,6 +61,5 @@ export default class FunctionalRolePageComponent {
   }
 
   protected readonly PageHeaderActionType = PageHeaderActionType;
-
 }
 

@@ -14,22 +14,22 @@ export const FUNCTIONAL_ROLE_ROUTES: Routes = [
       {
         path: 'list',
         loadComponent: () => import('./features/list/functional-role-list.component'),
+      },
+      {
+        path: 'create',
+        loadComponent: () => import('./features/form//functional-role-form.component'),
+        data: { mode: FormMode.CREATE },
+      },
+      {
+        path: 'edit/:id',
+        loadComponent: () => import('./features/form/functional-role-form.component'),
+        data: { mode: FormMode.EDIT },
+      },
+      {
+        path: 'show/:id',
+        loadComponent: () => import('./features/detail/functional-role-detail.component'),
+        data: { mode: FormMode.SHOW },
       }
-      // {
-      //   path: 'create',
-      //   loadComponent: () => import('./features/form/technical-role-form.components'),
-      //   data: { mode: FormMode.CREATE },
-      // },
-      // {
-      //   path: 'edit/:id',
-      //   loadComponent: () => import('./features/form/technical-role-form.components'),
-      //   data: { mode: FormMode.EDIT },
-      // },
-      // {
-      //   path: 'show/:id',
-      //   loadComponent: () => import('./features/detail/technical-role-detail.components'),
-      //   data: { mode: FormMode.SHOW },
-      // }
     ],
   }
 ];

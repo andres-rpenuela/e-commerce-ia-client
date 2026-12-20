@@ -412,7 +412,7 @@ Por ejemplo, en `AppHeaderComponent`:
 
 ```typescript
 import { Component, inject, input, output } from '@angular/core';
-import { ThemeService } from '@shared/servicies/theme-service/theme.service';
+import { ThemeService } from '@shared/servicies/theme-services/theme.services';
 
 /**
  * Cabecera global de la aplicación.
@@ -487,7 +487,7 @@ También es posible consultar el estado del tema desde cualquier otro componente
 
 ```typescript
 import { Component, inject } from '@angular/core';
-import { ThemeService } from '@shared/servicies/theme-service/theme.service';
+import { ThemeService } from '@shared/servicies/theme-services/theme.services';
 
 @Component({
   selector: 'app-example',
@@ -582,7 +582,7 @@ Una forma sencilla de garantizarlo es inyectarlo en `AppComponent`:
 
 ```typescript
 import { Component, inject } from '@angular/core';
-import { ThemeService } from '@shared/servicies/theme-service/theme.service';
+import { ThemeService } from '@shared/servicies/theme-services/theme.services';
 
 @Component({
   selector: 'app-root',

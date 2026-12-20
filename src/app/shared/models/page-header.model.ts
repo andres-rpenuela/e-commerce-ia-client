@@ -22,7 +22,7 @@ export interface PageHeaderAction {
   route?: string;
 
   /** Estilo visual de la acción. */
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 
   /** Indica si la acción está deshabilitada. */
   disabled?: boolean;

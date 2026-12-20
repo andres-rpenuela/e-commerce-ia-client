@@ -1,4 +1,3 @@
-<!--</header>-->
 <header
   class="relative overflow-hidden rounded-2xl border border-default
          bg-neutral-primary shadow-sm"
@@ -8,10 +7,13 @@
 
   <div class="flex flex-col gap-5 p-5 pl-7 sm:p-7 sm:pl-8">
 
-    <!-- Identificación: icono + título + modo -->
+    <!-- ========================================================
+         IDENTIFICACIÓN
+         ======================================================== -->
+
     <div class="flex min-w-0 items-start gap-4">
 
-      <!-- Icono con contador -->
+      <!-- Icono y contador -->
       <div
         class="relative flex size-12 shrink-0 items-center justify-center
                rounded-xl bg-brand/10 text-brand
@@ -25,10 +27,10 @@
         @if (totalItems() > 0) {
           <span
             class="absolute -right-2 -top-2
-                   inline-flex min-w-6 h-6 items-center justify-center
+                   inline-flex h-6 min-w-6 items-center justify-center
                    rounded-full border-2 border-neutral-primary
                    bg-brand px-1.5
-                   text-xs font-bold text-white tabular-nums"
+                   text-xs font-bold text-brand-contrast tabular-nums"
             [attr.aria-label]="totalItems() + ' elementos'"
           >
             {{ totalItems() }}
@@ -36,10 +38,11 @@
         }
       </div>
 
-      <!-- Título y descripción -->
+      <!-- Título, descripción y modo -->
       <div class="min-w-0 flex-1">
 
         <div class="flex flex-wrap items-center gap-2">
+
           <h1
             class="break-words text-xl font-bold tracking-tight
                    text-heading sm:text-2xl"
@@ -49,6 +52,7 @@
 
           @if (mode(); as currentMode) {
             @switch (currentMode) {
+
               @case (FormMode.SHOW) {
                 <span class="badge badge-info badge-outline badge-sm">
                   {{ 'common.mode.view' | translate }}
@@ -66,8 +70,10 @@
                   {{ 'common.mode.edit' | translate }}
                 </span>
               }
+
             }
           }
+
         </div>
 
         @if (description()) {
@@ -79,14 +85,113 @@
       </div>
     </div>
 
-    <!-- Acciones: debajo del título y descripción -->
-    @if (!loading()) {
+    <!-- ========================================================
+         ACCIONES
+         ======================================================== -->
+
+    @if (!loading() && actions().length > 0) {
       <div
         class="flex flex-wrap items-center gap-2
                border-t border-default pt-4
                sm:pl-[4.5rem]"
       >
-        <ng-content select="[aclPageHeaderActions]" />
+
+        @for (action of actions(); track $index) {
+          @switch (action.type) {
+
+            @case (PageHeaderActionType.NAVIGATE) {
+              <a
+                [routerLink]="action.disabled ? null : action.route"
+                [class]="getActionClasses(action)"
+                [class.btn-disabled]="action.disabled"
+                [attr.aria-disabled]="action.disabled"
+              >
+                @if (action.icon) {
+                  <i [class]="action.icon" aria-hidden="true"></i>
+                }
+
+                {{ action.label | translate }}
+              </a>
+            }
+
+            @case (PageHeaderActionType.BACK) {
+              <a
+                [routerLink]="action.disabled ? null : action.route"
+                [class]="getActionClasses(action)"
+                [class.btn-disabled]="action.disabled"
+                [attr.aria-disabled]="action.disabled"
+              >
+                @if (action.icon) {
+                  <i [class]="action.icon" aria-hidden="true"></i>
+                }
+
+                {{ action.label | translate }}
+              </a>
+            }
+
+            @case (PageHeaderActionType.REFRESH) {
+              <button
+                type="button"
+                [class]="getActionClasses(action)"
+                [disabled]="action.disabled"
+                (click)="pageHeaderService.triggerAction(action)"
+              >
+                @if (action.icon) {
+                  <i [class]="action.icon" aria-hidden="true"></i>
+                }
+
+                {{ action.label | translate }}
+              </button>
+            }
+
+            @case (PageHeaderActionType.CREATE) {
+              <a
+                [routerLink]="action.disabled ? null : action.route"
+                [class]="getActionClasses(action)"
+                [class.btn-disabled]="action.disabled"
+                [attr.aria-disabled]="action.disabled"
+              >
+                @if (action.icon) {
+                  <i [class]="action.icon" aria-hidden="true"></i>
+                }
+
+                {{ action.label | translate }}
+              </a>
+            }
+
+            @case (PageHeaderActionType.EDIT) {
+              <a
+                [routerLink]="action.disabled ? null : action.route"
+                [class]="getActionClasses(action)"
+                [class.btn-disabled]="action.disabled"
+                [attr.aria-disabled]="action.disabled"
+              >
+                @if (action.icon) {
+                  <i [class]="action.icon" aria-hidden="true"></i>
+                }
+
+                {{ action.label | translate }}
+              </a>
+            }
+
+            @case (PageHeaderActionType.DELETE) {
+              <button
+                type="button"
+                [class]="getActionClasses(action)"
+                [disabled]="action.disabled"
+                (click)="pageHeaderService.triggerAction(action)"
+              >
+                @if (action.icon) {
+                  <i [class]="action.icon" aria-hidden="true"></i>
+                }
+
+                {{ action.label | translate }}
+              </button>
+            }
+
+          }
+        }
+
       </div>
     }
 

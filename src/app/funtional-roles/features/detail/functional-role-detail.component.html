@@ -1,0 +1,378 @@
+@if ( loading() ) {
+
+  <!-- Loading state -->
+  <div class="flex min-h-72 flex-col items-center justify-center gap-4 rounded-2xl border border-default bg-neutral-primary p-8">
+    <shared-spinner label="spinner.label.loading.functional-roles" />
+
+    <p class="text-sm text-muted">
+      {{ 'spinner.label.loading.functional-roles' | translate }}
+    </p>
+  </div>
+
+
+}@else{
+
+  <!-- ============================================================
+       FUNCTIONAL ROLE DETAIL
+       ============================================================ -->
+
+  @if (functionalRole(); as role) {
+
+    <div class="space-y-6">
+
+      <!-- ========================================================
+           FUNCTIONAL ROLE INFORMATION
+           ======================================================== -->
+
+      <section
+        class="rounded-xl border border-default
+             bg-neutral-primary p-5 sm:p-6"
+      >
+
+        <!-- Información principal -->
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+
+          <!-- Icono -->
+          <div
+            class="flex size-14 shrink-0 items-center justify-center
+                 rounded-xl bg-brand-medium text-brand"
+          >
+            <i
+              class="fa-solid fa-shield-halved text-2xl"
+              aria-hidden="true"
+            ></i>
+          </div>
+
+          <!-- Nombre y descripción -->
+          <div class="min-w-0 flex-1 space-y-2">
+
+            <div class="flex flex-wrap items-center gap-3">
+
+              <h2 class="text-xl font-bold text-heading sm:text-2xl">
+                {{ role.name }}
+              </h2>
+
+              <span class="badge badge-outline">
+              #{{ role.id }}
+            </span>
+
+            </div>
+
+            <p class="text-sm leading-relaxed text-body">
+              {{ role.description || ('functionalRole.detail.noDescription' | translate) }}
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- Estadísticas -->
+        <div
+          class="mt-6 grid grid-cols-1 gap-3
+               border-t border-default pt-5 sm:grid-cols-2"
+        >
+
+          <!-- Roles técnicos -->
+          <div
+            class="flex items-center gap-3 rounded-lg
+                 bg-neutral-secondary p-4"
+          >
+
+            <div
+              class="flex size-10 shrink-0 items-center
+                   justify-center rounded-lg
+                   bg-brand-medium text-brand"
+            >
+              <i class="fa-solid fa-shield" aria-hidden="true"></i>
+            </div>
+
+            <div class="min-w-0">
+              <p class="text-2xl font-bold text-heading">
+                {{ totalTechnicalRoles() }}
+              </p>
+
+              <p class="text-sm text-muted">
+                {{ 'functionalRole.detail.technicalRoles' | translate }}
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Permisos -->
+          <div
+            class="flex items-center gap-3 rounded-lg
+                 bg-neutral-secondary p-4"
+          >
+
+            <div
+              class="flex size-10 shrink-0 items-center
+                   justify-center rounded-lg
+                   bg-brand-medium text-brand"
+            >
+              <i class="fa-solid fa-key" aria-hidden="true"></i>
+            </div>
+
+            <div class="min-w-0">
+              <p class="text-2xl font-bold text-heading">
+                {{ totalPermissions() }}
+              </p>
+
+              <p class="text-sm text-muted">
+                {{ 'functionalRole.detail.totalPermissions' | translate }}
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ========================================================
+           TECHNICAL ROLES
+           ======================================================== -->
+
+      <section class="space-y-4">
+
+        <!-- Encabezado de sección -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+
+          <div class="space-y-1">
+            <h3 class="text-lg font-semibold text-heading">
+              {{ 'functionalRole.detail.technicalRolesTitle' | translate }}
+            </h3>
+
+            <p class="text-sm text-muted">
+              {{ 'functionalRole.detail.technicalRolesDescription' | translate }}
+            </p>
+          </div>
+
+          <span class="badge badge-neutral">
+          {{ totalTechnicalRoles() }}
+        </span>
+
+        </div>
+
+
+        <!-- Lista de roles técnicos -->
+        @if (role.technicalRoles?.length) {
+
+          <div class="space-y-3">
+
+            @for (
+                technicalRole of role.technicalRoles;
+              track technicalRole.id
+              ) {
+
+              <details
+                class="collapse collapse-arrow rounded-xl
+                     border border-default bg-neutral-primary"
+                open
+              >
+
+                <!-- Cabecera del rol técnico -->
+                <summary class="collapse-title min-h-0 px-4 py-4 pr-12">
+
+                  <div class="space-y-2">
+
+                    <div class="flex flex-wrap items-center gap-2">
+
+                    <span
+                      class="flex size-8 shrink-0 items-center
+                             justify-center rounded-lg
+                             bg-brand-medium text-brand"
+                    >
+                      <i
+                        class="fa-solid fa-shield-halved"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+
+                      <h4 class="font-semibold text-heading">
+                        {{ technicalRole.name }}
+                      </h4>
+
+                      <span class="badge badge-outline">
+                      {{ technicalRole.permissions?.length ?? 0 }}
+                        {{ 'functionalRole.detail.permissions' | translate }}
+                    </span>
+
+                    </div>
+
+                    @if (technicalRole.description) {
+                      <p class="pl-10 text-sm text-muted">
+                        {{ technicalRole.description }}
+                      </p>
+                    }
+
+                  </div>
+
+                </summary>
+
+
+                <!-- Contenido del rol técnico -->
+                <div class="collapse-content px-4 pb-4">
+
+                  <div class="space-y-3 border-t border-default pt-4">
+
+                    @if (technicalRole.permissions?.length) {
+
+                      @for (
+                          permission of technicalRole.permissions;
+                        track permission.id
+                        ) {
+
+                        <article
+                          class="flex items-start gap-3 rounded-lg
+                               border border-default
+                               bg-neutral-secondary p-3 sm:p-4"
+                        >
+
+                          <!-- Icono del permiso -->
+                          <div
+                            class="mt-0.5 flex size-8 shrink-0
+                                 items-center justify-center
+                                 rounded-lg bg-neutral-tertiary
+                                 text-brand"
+                          >
+                            <i
+                              class="fa-solid fa-key"
+                              aria-hidden="true"
+                            ></i>
+                          </div>
+
+                          <!-- Información del permiso -->
+                          <div class="min-w-0 flex-1 space-y-1">
+
+                            <div
+                              class="flex flex-wrap items-center
+                                   justify-between gap-2"
+                            >
+
+                              <h5 class="font-medium text-heading">
+                                {{ permission.name }}
+                              </h5>
+
+                              <span class="text-xs text-muted">
+                              #{{ permission.id }}
+                            </span>
+
+                            </div>
+
+                            @if (permission.description) {
+                              <p class="text-sm leading-relaxed text-body">
+                                {{ permission.description }}
+                              </p>
+                            }
+
+                            @if (permission.code) {
+                              <div class="pt-1">
+                                <code
+                                  class="break-all rounded-md
+                                       bg-neutral-tertiary px-2 py-1
+                                       text-xs text-muted"
+                                >
+                                  {{ permission.code }}
+                                </code>
+                              </div>
+                            }
+
+                          </div>
+
+                        </article>
+
+                      }
+
+                    } @else {
+
+                      <div class="rounded-lg border border-dashed
+                                border-default p-5 text-center">
+
+                        <i
+                          class="fa-solid fa-key text-xl text-muted"
+                          aria-hidden="true"
+                        ></i>
+
+                        <p class="mt-2 text-sm text-muted">
+                          {{ 'functionalRole.detail.noPermissions' | translate }}
+                        </p>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                </div>
+
+              </details>
+
+            }
+
+          </div>
+
+        } @else {
+
+          <!-- Sin roles técnicos -->
+          <div
+            class="rounded-xl border border-dashed
+                 border-default bg-neutral-primary
+                 px-4 py-10 text-center"
+          >
+
+            <i
+              class="fa-solid fa-shield-halved text-3xl text-muted"
+              aria-hidden="true"
+            ></i>
+
+            <h4 class="mt-3 font-semibold text-heading">
+              {{ 'functionalRole.detail.noTechnicalRoles' | translate }}
+            </h4>
+
+            <p class="mt-1 text-sm text-muted">
+              {{ 'functionalRole.detail.noTechnicalRolesDescription' | translate }}
+            </p>
+
+          </div>
+
+        }
+
+      </section>
+
+    </div>
+
+  } @else {
+
+    <!-- ==========================================================
+         EMPTY STATE
+         ========================================================== -->
+
+    @if (!loading()) {
+
+      <div
+        class="rounded-xl border border-dashed
+             border-default bg-neutral-primary
+             px-4 py-12 text-center"
+      >
+
+        <i
+          class="fa-solid fa-shield-halved text-3xl text-muted"
+          aria-hidden="true"
+        ></i>
+
+        <h3 class="mt-3 font-semibold text-heading">
+          {{ 'functionalRole.detail.notFound' | translate }}
+        </h3>
+
+        <p class="mt-1 text-sm text-muted">
+          {{ 'functionalRole.detail.notFoundDescription' | translate }}
+        </p>
+
+      </div>
+
+    }
+
+  }
+
+}

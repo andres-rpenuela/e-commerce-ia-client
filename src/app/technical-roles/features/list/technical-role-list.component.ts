@@ -96,6 +96,7 @@ export default class TechnicalRoleListComponent implements OnInit {
         subtitle: 'technical-role.list.subtitle',
         formMode: FormMode.SHOW,
         totalItems: totalItems,
+        loading: this.loading(),
         actions: [
           {
             type: PageHeaderActionType.REFRESH,

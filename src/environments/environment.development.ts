@@ -1,6 +1,6 @@
 export const environment = {
   production: false, // Se mantiene en false para permitir depuración rápida en staging
-  debug: false, // Desactiva la depuración en producción
+  debug:  import.meta.env['NG_APP_DEBUG'], // Desactiva la depuración en producción
 
   apiUrl: import.meta.env['NG_APP_API_URL'],
 

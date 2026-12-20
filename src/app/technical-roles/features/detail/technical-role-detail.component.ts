@@ -106,6 +106,7 @@ export default class TechnicalRoleDetailComponent implements OnInit {
         title: 'technical-role.create.title',
         subtitle: 'technical-role.create.subtitle',
         formMode: FormMode.SHOW,
+        loading: this.loading(),
         actions: [
           {
             type: PageHeaderActionType.BACK,
@@ -116,7 +117,7 @@ export default class TechnicalRoleDetailComponent implements OnInit {
           {
             type: PageHeaderActionType.DELETE,
             label: 'common.actions.delete',
-            variant: 'outline',
+            variant: 'danger',
           },
         ],
       });

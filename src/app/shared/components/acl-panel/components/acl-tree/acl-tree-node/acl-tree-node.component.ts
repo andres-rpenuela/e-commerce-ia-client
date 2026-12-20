@@ -1,6 +1,6 @@
 // import { Component, input, output } from '@angular/core';
 // import { NgClass, NgTemplateOutlet } from '@angular/common';
-// import { AclTreeNode } from '@shared/models/acl-tree-node.model';
+// import { AclTreeNode } from '@shared/models/acl-tree-node.models';
 //
 // @Component({
 //   selector: 'shared-acl-tree-node',
