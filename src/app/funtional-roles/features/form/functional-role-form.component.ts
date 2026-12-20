@@ -9,7 +9,14 @@ import {
   signal,
 } from '@angular/core';
 import { JsonPipe, Location, NgTemplateOutlet } from '@angular/common';
-import { AbstractControl, FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { finalize, forkJoin, map, Observable, of } from 'rxjs';
@@ -23,32 +30,36 @@ import { FormMode } from '@shared/types/form-mode.type';
 import { ConfirmDialogService } from '@shared/servicies/confirm-dialog/confirm-dialog.service';
 import { LoadingService } from '@shared/servicies/loading/loading.service';
 import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/http-error-handler.service';
+import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
+
+import { PageHeaderAction } from '@shared/models/page-header.model';
+import { PageHeaderActionType } from '@shared/types/page-header-action.type';
+
+import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
+import { LabelFormComponent } from '@shared/components/label-form/label-form.component';
+import { TranslationInputFormComponent } from '@shared/components/translation-form/translation-input-form.component';
+
+import { DragDropSelectorComponent } from '@shared/components/drag-drop-selector/drag-drop-selector.component';
+import { DragDropItem } from '@shared/components/drag-drop-selector/models/drag-drop-item.model';
+import { DragDropSelectorConfig } from '@shared/components/drag-drop-selector/models/drag-drop-selector-config.model';
+import { DragDropSelectionChange } from '@shared/components/drag-drop-selector/models/drag-drop-selection-change.model';
+
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { TechnicalRoleService } from '../../../technical-roles/servicies/technical-role-service';
 import { FunctionalRoleService } from '../../servicies/functional-role-service';
 
 import { FunctionalRoleForm } from '../../models/functional-role-edit-response.model';
-import { TranslationInput } from '@shared/models/translation-input.model';
 import { TechnicalRoleBasic } from '../../../technical-roles/models/technical-role.model';
-
-import { PageHeaderAction } from '@shared/models/page-header.model';
-import { PageHeaderActionType } from '@shared/types/page-header-action.type';
-import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
-import { HttpErrorResponse } from '@angular/common/http';
-import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
-import { TranslatePipe } from '@ngx-translate/core';
-import { LabelFormComponent } from '@shared/components/label-form/label-form.component';
-import { TranslationInputFormComponent } from '@shared/components/translation-form/translation-input-form.component';
+import { TranslationInput } from '@shared/models/translation-input.model';
+import { DragDropTransfer } from '@shared/components/drag-drop-selector/models/drag-drop-transfer.model';
 
 /**
  * Componente encargado de crear y editar roles funcionales.
  *
- * Gestiona el modo de visualización, el identificador obtenido
- * de la ruta, el estado del formulario y los roles técnicos
- * asociados al rol funcional.
- *
- * Prepara la estructura necesaria para la futura integración
- * del selector de roles técnicos mediante Drag & Drop.
+ * Gestiona el formulario reactivo, la carga de los datos
+ * del rol funcional y la asignación de roles técnicos
+ * mediante un selector Drag & Drop.
  *
  * @author Andrés Ruiz Peñuela
  * @since 1.0.0
@@ -65,11 +76,13 @@ import { TranslationInputFormComponent } from '@shared/components/translation-fo
     NgTemplateOutlet,
     TranslationInputFormComponent,
     JsonPipe,
+    DragDropSelectorComponent,
   ],
   templateUrl: './functional-role-form.component.html',
   styleUrl: './functional-role-form.component.css',
 })
 export default class FunctionalRoleFormComponent implements OnInit {
+
   // ============================================================
   // DEPENDENCIES
   // ============================================================
@@ -99,13 +112,14 @@ export default class FunctionalRoleFormComponent implements OnInit {
   protected readonly confirmDialogService = inject(ConfirmDialogService);
 
   /** Servicio centralizado de carga. */
-  protected readonly loadingService = inject(LoadingService);
+  protected readonly _loadingService = inject(LoadingService);
 
   /** Servicio centralizado de gestión de errores HTTP. */
   protected readonly httpErrorHandler = inject(HttpErrorHandlerService);
 
   /** Referencia utilizada para gestionar la destrucción del componente. */
   private readonly destroyRef = inject(DestroyRef);
+
 
   // ============================================================
   // CONSTANTS
@@ -119,6 +133,7 @@ export default class FunctionalRoleFormComponent implements OnInit {
 
   /** Indica si está habilitado el modo de depuración. */
   protected readonly debugOn: boolean = environment?.debug ?? true;
+
 
   // ============================================================
   // ROUTE STATE
@@ -149,11 +164,14 @@ export default class FunctionalRoleFormComponent implements OnInit {
       map((data) => {
         const mode = data['mode'];
 
-        return Object.values(FormMode).includes(mode) ? (mode as FormMode) : undefined;
+        return Object.values(FormMode).includes(mode)
+          ? (mode as FormMode)
+          : undefined;
       }),
     ),
     { initialValue: undefined },
   );
+
 
   // ============================================================
   // COMPUTED
@@ -167,7 +185,9 @@ export default class FunctionalRoleFormComponent implements OnInit {
   readonly id = computed(() => {
     const value = this.routeId();
 
-    return value !== null && Number.isInteger(value) && value > 0 ? value : null;
+    return value !== null && Number.isInteger(value) && value > 0
+      ? value
+      : null;
   });
 
   /** Indica si existe un identificador válido. */
@@ -186,6 +206,7 @@ export default class FunctionalRoleFormComponent implements OnInit {
   /** Indica si el formulario está en modo edición. */
   readonly isEditMode = computed(() => this.mode() === FormMode.EDIT);
 
+
   // ============================================================
   // STATE
   // ============================================================
@@ -201,8 +222,11 @@ export default class FunctionalRoleFormComponent implements OnInit {
 
   /** Clave de traducción para la acción principal del formulario. */
   readonly submitKey = computed(() =>
-    this.isCreateMode() ? 'common.actions.create' : 'common.actions.save',
+    this.isCreateMode()
+      ? 'common.actions.create'
+      : 'common.actions.save',
   );
+
 
   // ============================================================
   // FORM
@@ -211,9 +235,8 @@ export default class FunctionalRoleFormComponent implements OnInit {
   /**
    * Formulario de creación y edición de roles funcionales.
    *
-   * technicalRoleIds mantiene los identificadores de los roles
-   * técnicos asociados, preparando la futura integración
-   * con el selector Drag & Drop.
+   * technicalRoleIds contiene los identificadores de los roles
+   * técnicos asociados al rol funcional.
    */
   readonly form = this.fb.group({
     id: this.fb.control<number | null>(null),
@@ -229,14 +252,86 @@ export default class FunctionalRoleFormComponent implements OnInit {
       [Validators.required, Validators.minLength(2)],
     ),
 
-    technicalRoleIds: this.fb.control<number[]>([], [Validators.required, Validators.minLength(1)]),
+    technicalRoleIds: this.fb.control<number[]>(
+      [],
+      [Validators.required, Validators.minLength(1)],
+    ),
   });
+
+  /**
+   * Convierte los cambios del control technicalRoleIds
+   * en una señal reactiva.
+   *
+   * Permite que las listas calculadas del selector se actualicen
+   * cuando se asignan o retiran roles técnicos.
+   */
+  protected readonly technicalRoleIds = toSignal(
+    this.form.controls.technicalRoleIds.valueChanges,
+    {
+      initialValue: this.form.controls.technicalRoleIds.value,
+    },
+  );
+
+
+  // ============================================================
+  // DRAG & DROP
+  // ============================================================
+
+  /**
+   * Configuración visual y funcional del selector de roles técnicos.
+   */
+  protected readonly dragDropConfig: DragDropSelectorConfig = {
+    available: {
+      title: 'Roles técnicos disponibles',
+      emptyText: 'No hay roles técnicos disponibles.',
+    },
+    selected: {
+      title: 'Roles técnicos asignados',
+      emptyText: 'Todavía no hay roles técnicos asignados.',
+    },
+    allowReorder: true,
+    allowMultipleSelection: true,
+    showSearch: true,
+  };
+
+  /**
+   * Roles técnicos actualmente asignados al rol funcional.
+   *
+   * La selección se obtiene a partir de los identificadores
+   * almacenados en el formulario reactivo.
+   */
+  protected readonly selectedTechnicalRoles = computed<DragDropItem[]>(() => {
+    const selectedIds = new Set(this.technicalRoleIds());
+
+    return this.technicalRoleBasicList()
+      .filter((role) => selectedIds.has(role.id))
+      .map((role) => ({
+        id: role.id,
+        label: role.name,
+      }));
+  });
+
+  /**
+   * Roles técnicos que todavía no están asignados.
+   */
+  protected readonly availableTechnicalRoles = computed<DragDropItem[]>(() => {
+    const selectedIds = new Set(this.technicalRoleIds());
+
+    return this.technicalRoleBasicList()
+      .filter((role) => !selectedIds.has(role.id))
+      .map((role) => ({
+        id: role.id,
+        label: role.name,
+      }));
+  });
+
 
   // ============================================================
   // CONSTRUCTOR
   // ============================================================
 
   constructor() {
+
     /**
      * Configura la cabecera en función del modo y del identificador
      * actuales de la ruta.
@@ -244,6 +339,8 @@ export default class FunctionalRoleFormComponent implements OnInit {
     effect(() => {
       const mode = this.mode();
       const id = this.id();
+
+      this.updateFormState();
 
       const actions: PageHeaderAction[] = [
         {
@@ -254,12 +351,12 @@ export default class FunctionalRoleFormComponent implements OnInit {
         },
         ...(id !== null
           ? [
-              {
-                type: PageHeaderActionType.DELETE,
-                label: 'common.actions.delete',
-                variant: 'danger',
-              } as PageHeaderAction,
-            ]
+            {
+              type: PageHeaderActionType.DELETE,
+              label: 'common.actions.delete',
+              variant: 'danger',
+            } as PageHeaderAction,
+          ]
           : []),
       ];
 
@@ -294,6 +391,7 @@ export default class FunctionalRoleFormComponent implements OnInit {
     });
   }
 
+
   // ============================================================
   // LIFECYCLE
   // ============================================================
@@ -305,25 +403,52 @@ export default class FunctionalRoleFormComponent implements OnInit {
     this.initialize();
   }
 
+
   // ============================================================
   // ACTIONS
   // ============================================================
 
   /**
-   * Procesa el envío del formulario.
+   * Valida el formulario y gestiona la creación o actualización
+   * de un rol funcional.
+   *
+   * @author Andrés Ruiz Peñuela
+   * @since 1.0.0
    */
   onSubmit(): void {
-    // TODO Implementar creación y actualización.
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const formData: FunctionalRoleForm = this.form.getRawValue();
+
+    this._loadingService.show();
+
+    this.functionalRoleService.updatedAndCreated(formData)
+      .pipe(
+        finalize(() => this._loadingService.hide())
+      )
+      .subscribe({
+        next: (response) => {
+          this.router.navigate([
+            '/functional-role/show',
+            response.id
+          ]);
+        },
+        error: (error) => {
+          console.error('[FunctionalRole] Error al guardar:', error);
+          this.httpErrorHandler.handle(error);
+        }
+      });
   }
 
   /**
-   * Cancela la operación actual y vuelve al listado de roles técnicos.
-   *
-   * @returns void
-   * @since 1.0.0
+   * Cancela la operación actual y vuelve al listado de roles funcionales.
    */
   onCancel(): void {
-    this.router.navigate(['/technical-role/list']);
+    this.router.navigate(['/functional-role/list']);
   }
 
   /**
@@ -333,9 +458,24 @@ export default class FunctionalRoleFormComponent implements OnInit {
     // TODO Implementar eliminación.
   }
 
+
   // ============================================================
   // INITIALIZATION
   // ============================================================
+
+  /**
+   * Actualiza el estado de los controles según el modo del formulario.
+   *
+   * - CREATE: permite editar el código.
+   * - EDIT: bloquea la edición del código.
+   */
+  private updateFormState(): void {
+    if (this.isCreateMode() ) {
+      this.form.controls.code.enable();
+    } else {
+      this.form.controls.code.disable();
+    }
+  }
 
   /**
    * Inicializa el formulario del rol funcional.
@@ -378,7 +518,8 @@ export default class FunctionalRoleFormComponent implements OnInit {
     this.loading.set(true);
 
     forkJoin({
-      technicalRoleBasicList: this.technicalRoleService.findAllTechnicalRolesBasic(forceRefresh),
+      technicalRoleBasicList:
+        this.technicalRoleService.findAllTechnicalRolesBasic(forceRefresh),
 
       functionalRole: roleRequest,
     })
@@ -388,11 +529,11 @@ export default class FunctionalRoleFormComponent implements OnInit {
       )
       .subscribe({
         next: ({ technicalRoleBasicList, functionalRole }) => {
+          this.initializeTechnicalRoles(technicalRoleBasicList);
+
           if (functionalRole !== null) {
             this.loadFunctionalRole(functionalRole);
           }
-
-          this.initializeTechnicalRoles(technicalRoleBasicList);
         },
         error: (error) => {
           this.httpErrorHandler.handle(error, {
@@ -406,6 +547,7 @@ export default class FunctionalRoleFormComponent implements OnInit {
       });
   }
 
+
   // ============================================================
   // TECHNICAL ROLES
   // ============================================================
@@ -413,17 +555,34 @@ export default class FunctionalRoleFormComponent implements OnInit {
   /**
    * Prepara los roles técnicos disponibles.
    *
-   * Mantiene la lista de roles técnicos disponible para la futura
-   * integración del selector Drag & Drop.
-   *
-   * Los identificadores seleccionados se cargan directamente
-   * en el formulario mediante loadFunctionalRole().
-   *
    * @param roles roles técnicos disponibles en el sistema.
    */
   private initializeTechnicalRoles(roles: TechnicalRoleBasic[]): void {
     this.technicalRoleBasicList.set(roles);
   }
+
+  /**
+   * Actualiza los roles técnicos seleccionados en el formulario.
+   *
+   * Sincroniza los identificadores del formulario con los elementos
+   * seleccionados devueltos por el selector Drag & Drop.
+   *
+   * @param change Resultado de la operación realizada en el selector.
+   * @since 1.0.0
+   */
+  protected onTechnicalRolesChange(
+    change: DragDropTransfer<DragDropItem>,
+  ): void {
+    const technicalRoleIds = change.selectedItems
+      .map(item => item.id)
+      .filter((id): id is number => typeof id === 'number');
+
+    this.form.controls.technicalRoleIds.setValue(technicalRoleIds);
+    this.form.controls.technicalRoleIds.markAsDirty();
+    this.form.controls.technicalRoleIds.markAsTouched();
+    this.form.controls.technicalRoleIds.updateValueAndValidity();
+  }
+
 
   // ============================================================
   // FUNCTIONAL ROLE
@@ -432,8 +591,7 @@ export default class FunctionalRoleFormComponent implements OnInit {
   /**
    * Carga los datos de un rol funcional en el formulario.
    *
-   * Incluye los identificadores de los roles técnicos asociados,
-   * que posteriormente utilizará el selector Drag & Drop.
+   * Incluye los identificadores de los roles técnicos asociados.
    *
    * @param functionalRoleForm datos del rol funcional recuperados del backend.
    */
@@ -448,23 +606,36 @@ export default class FunctionalRoleFormComponent implements OnInit {
     });
   }
 
+
   // ============================================================
   // FORM SERVICE METHODS
   // ============================================================
 
+  /**
+   * Comprueba si el formulario es válido.
+   */
   isValidForm(): boolean {
     return this.form.valid;
   }
 
+  /**
+   * Recupera un control del formulario por su nombre.
+   */
   fieldForm(nameField: string): AbstractControl<any, any, any> | null {
     return this.form.get(nameField);
   }
 
+  /**
+   * Comprueba si un control ha sido tocado.
+   */
   ifTouchField(nameField: string): boolean | undefined {
-    return this.fieldForm(nameField!)?.touched;
+    return this.fieldForm(nameField)?.touched;
   }
 
+  /**
+   * Comprueba si un control presenta un error determinado.
+   */
   hasError(nameField: string, errorCode: string): boolean | undefined {
-    return this.fieldForm(nameField!)?.hasError(errorCode);
+    return this.fieldForm(nameField)?.hasError(errorCode);
   }
 }

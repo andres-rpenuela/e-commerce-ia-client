@@ -1,0 +1,75 @@
+
+/**
+ * Estilos del selector genérico Drag & Drop.
+ *
+ * Se utilizan las clases de Tailwind en el HTML y se reservan
+ * estos estilos para los estados específicos de Angular CDK.
+ *
+ * Los colores se adaptan automáticamente al tema y a la
+ * paleta seleccionada por el usuario.
+ *
+ * @author Andrés Ruiz Peñuela
+ * @since 1.0.0
+ */
+
+/* ========================================================= */
+/* CONTENEDORES DE ARRASTRE                                  */
+/* ========================================================= */
+
+.cdk-drop-list {
+  transition:
+    border-color 150ms ease-in-out,
+    background-color 150ms ease-in-out;
+}
+
+/* ========================================================= */
+/* ELEMENTOS ARRASTRABLES                                    */
+/* ========================================================= */
+
+.cdk-drag {
+  transition:
+    box-shadow 150ms ease-in-out,
+    opacity 150ms ease-in-out,
+    border-color 150ms ease-in-out;
+}
+
+/* Elemento mientras se arrastra. */
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+  opacity: 0.95;
+}
+
+/* Espacio reservado para el elemento arrastrado. */
+.cdk-drag-placeholder {
+  opacity: 0.35;
+  border: 2px dashed var(--color-base-300);
+  border-radius: 0.5rem;
+  background: transparent;
+}
+
+/* Elemento durante la animación de movimiento. */
+.cdk-drag-animating {
+  transition: transform 200ms ease-in-out;
+}
+
+/* ========================================================= */
+/* LISTA DURANTE EL MOVIMIENTO                               */
+/* ========================================================= */
+
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 200ms ease-in-out;
+}
+
+/* ========================================================= */
+/* ACCESIBILIDAD                                             */
+/* ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag,
+  .cdk-drop-list,
+  .cdk-drag-animating {
+    transition: none;
+  }
+}

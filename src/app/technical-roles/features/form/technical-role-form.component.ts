@@ -287,9 +287,7 @@ export default class TechnicalRoleFormComponent implements OnInit {
     //this.loading.set(true);
     this._loadingService.show();
 
-    const data = this.form.getRawValue();
-
-    this.technicalRoleService.updatedAndCreated(data).subscribe({
+    this.technicalRoleService.updatedAndCreated(formData).subscribe({
       next: (response) => {
         this.router.navigate(['/technical-role/show', response.id]);
       },
@@ -303,8 +301,8 @@ export default class TechnicalRoleFormComponent implements OnInit {
         this._loadingService.hide();
       },
     });
-    this.technicalRoleService.updatedAndCreated(formData);
   }
+
   readonly selectedNode = signal<AclTreeNode | null>(null);
 
   /**

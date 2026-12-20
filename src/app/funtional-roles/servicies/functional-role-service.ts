@@ -215,6 +215,72 @@ export class FunctionalRoleService {
   }
 
 
+  /**
+   * Crea o actualiza un rol funcional.
+   *
+   * Si el identificador está informado, realiza una petición PUT.
+   * En caso contrario, realiza una petición POST.
+   *
+   * @param formData Datos del formulario del rol funcional.
+   * @returns Observable con el rol funcional creado o actualizado.
+   *
+   * @author Andrés Ruiz Peñuela
+   * @since 1.0.0
+   */
+  public updatedAndCreated(
+    formData: FunctionalRoleForm
+  ): Observable<FunctionalRole> {
+
+    const { id, ...body } = formData;
+
+    // ----------------------------------------------------------
+    // UPDATE
+    // ----------------------------------------------------------
+
+    if (id != null) {
+      const url = `${this.apiUrl}/${id}`;
+
+      console.debug('[FunctionalRole] Ejecutando petición HTTP PUT:', url);
+
+      return this.http.put<FunctionalRole>(url, body).pipe(
+        tap(result => {
+          console.debug('[FunctionalRole] Rol funcional actualizado:', result);
+
+          // Actualizar la caché individual del rol funcional.
+          this.saveFunctionalRoleAtCache(result);
+
+          // Invalidar la caché del formulario de edición.
+          this.storageCacheService.invalidateCacheByKey(
+            `${STORAGE_FUNCTIONAL_ROLE_FORM_KEY}_${id}`
+          );
+
+          // Invalidar el listado básico.
+          this.storageCacheService.invalidateCacheByKey(
+            STORAGE_FUNCTIONAL_ROLE_BASIC_LIST_KEY
+          );
+        })
+      );
+    }
+
+    // ----------------------------------------------------------
+    // CREATE
+    // ----------------------------------------------------------
+
+    const url = this.apiUrl;
+
+    console.debug('[FunctionalRole] Ejecutando petición HTTP POST:', url);
+
+    return this.http.post<FunctionalRole>(url, body).pipe(
+      tap(result => {
+        console.debug('[FunctionalRole] Rol funcional creado:', result);
+
+        // Invalidar el listado básico.
+        this.storageCacheService.invalidateCacheByKey(
+          STORAGE_FUNCTIONAL_ROLE_BASIC_LIST_KEY
+        );
+      })
+    );
+  }
 
   // ============================================================
   // CACHE READ METHODS
@@ -493,5 +559,6 @@ export class FunctionalRoleService {
   ): string {
     return `${page}_${size}`;
   }
+
 
 }

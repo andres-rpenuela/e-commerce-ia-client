@@ -1,0 +1,226 @@
+
+<div
+  class="grid grid-cols-1 gap-6 lg:grid-cols-2"
+  [attr.aria-busy]="validating()"
+  [class.opacity-60]="disabled()"
+>
+  <!-- ===================================================== -->
+  <!-- ELEMENTOS DISPONIBLES                                 -->
+  <!-- ===================================================== -->
+
+  <section class="flex flex-col gap-4">
+
+    <!-- Cabecera -->
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <h3 class="font-semibold">
+          {{ config().available.title }}
+        </h3>
+
+        <span class="badge badge-neutral">
+      {{ availableItems().length }}
+    </span>
+      </div>
+
+      <!-- Seleccionar todos -->
+      <button
+        type="button"
+        class="btn btn-sm btn-ghost"
+        [disabled]="
+      disabled() ||
+      processing() ||
+      availableItems().length === 0
+    "
+        (click)="selectAll()"
+        title="Mover todos los elementos a seleccionados"
+      >
+        <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+        <span>Seleccionar todos</span>
+      </button>
+    </div>
+
+    <!-- Lista disponible -->
+    <div
+      id="available"
+      cdkDropList
+      [cdkDropListData]="availableItems()"
+      [cdkDropListConnectedTo]="['selected']"
+      [cdkDropListDisabled]="disabled() || processing()"
+      [cdkDropListSortingDisabled]="!config().allowReorder"
+      (cdkDropListDropped)="onDrop($event)"
+      class="flex min-h-48 flex-col gap-2 rounded-xl border border-base-300 bg-base-200/30 p-3"
+    >
+      @for (item of availableItems(); track item.id) {
+        <div
+          cdkDrag
+          [cdkDragData]="item"
+          [cdkDragDisabled]="disabled() || processing()"
+          class="flex items-center justify-between gap-3 rounded-lg border border-base-300 bg-base-100 p-3 shadow-sm transition-colors hover:border-primary/50"
+        >
+          <!-- Información del elemento -->
+          <div class="flex min-w-0 flex-1 items-center gap-3">
+            <i
+              class="fa-solid fa-grip-vertical cursor-grab text-base-content/40"
+              aria-hidden="true"
+            ></i>
+
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-medium text-heading">
+                {{ item.label }}
+              </p>
+
+              @if (item.description) {
+                <p class="truncate text-sm text-muted">
+                  {{ item.description }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <!-- Acción: añadir -->
+          <button
+            type="button"
+            class="btn btn-circle btn-sm btn-ghost text-primary"
+            [disabled]="disabled() || processing()"
+            (click)="addItem(item)"
+            [attr.aria-label]="'Añadir ' + item.label"
+            title="Añadir a seleccionados"
+          >
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          </button>
+
+          <!-- Placeholder durante el arrastre -->
+          <div
+            *cdkDragPlaceholder
+            class="min-h-12 rounded-lg border-2 border-dashed border-primary/40 bg-primary/5"
+          ></div>
+        </div>
+      } @empty {
+        <div class="flex min-h-40 flex-col items-center justify-center gap-2 text-center text-base-content/50">
+          <i class="fa-solid fa-inbox text-2xl" aria-hidden="true"></i>
+
+          <p class="text-sm">
+            {{ config().available.emptyText }}
+          </p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <!-- ELEMENTOS SELECCIONADOS                               -->
+  <!-- ===================================================== -->
+
+  <section class="flex flex-col gap-4">
+
+    <!-- Cabecera -->
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <h3 class="font-semibold">
+          {{ config().selected.title }}
+        </h3>
+
+        <span class="badge badge-primary">
+          {{ selectedItems().length }}
+        </span>
+      </div>
+
+      <!-- Limpiar selección -->
+      <button
+        type="button"
+        class="btn btn-sm btn-ghost"
+        [disabled]="
+          disabled() ||
+          processing() ||
+          !hasSelectedItems()
+        "
+        (click)="clearSelection()"
+        title="Devolver todos los elementos a disponibles"
+      >
+        <i class="fa-solid fa-broom" aria-hidden="true"></i>
+        <span>Limpiar selección</span>
+      </button>
+    </div>
+
+    <!-- Lista seleccionada -->
+    <div
+      id="selected"
+      cdkDropList
+      [cdkDropListData]="selectedItems()"
+      [cdkDropListConnectedTo]="['available']"
+      [cdkDropListDisabled]="disabled() || processing()"
+      [cdkDropListSortingDisabled]="!config().allowReorder"
+      (cdkDropListDropped)="onDrop($event)"
+      class="flex min-h-48 flex-col gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3"
+    >
+      @for (item of selectedItems(); track item.id) {
+        <div
+          cdkDrag
+          [cdkDragData]="item"
+          [cdkDragDisabled]="disabled() || processing()"
+          class="flex items-center justify-between gap-3 rounded-lg border border-base-300 bg-base-100 p-3 shadow-sm transition-colors hover:border-primary/50"
+        >
+          <!-- Información del elemento -->
+          <div class="flex min-w-0 flex-1 items-center gap-3">
+            <i
+              class="fa-solid fa-grip-vertical cursor-grab text-base-content/40"
+              aria-hidden="true"
+            ></i>
+
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-medium text-heading">
+                {{ item.label }}
+              </p>
+
+              @if (item.description) {
+                <p class="truncate text-sm text-muted">
+                  {{ item.description }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <!-- Acción: quitar -->
+          <button
+            type="button"
+            class="btn btn-circle btn-sm btn-ghost text-error"
+            [disabled]="disabled() || processing()"
+            (click)="removeItem(item)"
+            [attr.aria-label]="'Quitar ' + item.label"
+            title="Quitar de seleccionados"
+          >
+            <i class="fa-solid fa-minus" aria-hidden="true"></i>
+          </button>
+
+          <!-- Placeholder durante el arrastre -->
+          <div
+            *cdkDragPlaceholder
+            class="min-h-12 rounded-lg border-2 border-dashed border-primary/40 bg-primary/5"
+          ></div>
+        </div>
+      } @empty {
+        <div class="flex min-h-40 flex-col items-center justify-center gap-2 text-center text-base-content/50">
+          <i class="fa-solid fa-list-check text-2xl" aria-hidden="true"></i>
+
+          <p class="text-sm">
+            {{ config().selected.emptyText }}
+          </p>
+        </div>
+      }
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================= -->
+<!-- INDICADOR DE VALIDACIÓN                                 -->
+<!-- ======================================================= -->
+
+@if (validating()) {
+  <div class="mt-4 flex items-center justify-center gap-3 rounded-lg bg-base-200 p-3">
+    <shared-spinner />
+
+    <span class="text-sm text-base-content/70">
+      Validando operación...
+    </span>
+  </div>
+}
