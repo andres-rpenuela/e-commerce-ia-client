@@ -10,7 +10,7 @@ import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/ht
 
 import { TechnicalRoleBasic } from '../../models/technical-role.model';
 import { TechnicalRoleService } from '../../servicies/technical-role-service';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-page-header.component';
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
@@ -84,17 +84,17 @@ export default class TechnicalRoleListComponent implements OnInit {
   protected readonly ICON_SOLID = ICON_SOLID;
 
   /** Modos de formulario disponibles en la aplicación. */
-  protected readonly FormMode = FormMode;
+  protected readonly FormMode = FORM_MODE;
 
   constructor() {
     effect(() => {
       const totalItems = this.technicalRoleBasicList().length;
 
       this.pageHeaderService.setHeader({
-        icon: ICON_SOLID.SHIELD_HALVED,
+        icon: ICON_SOLID.USER_SHIELD,
         title: 'technical-role.list.title',
         subtitle: 'technical-role.list.subtitle',
-        formMode: FormMode.SHOW,
+        formMode: FORM_MODE.SHOW,
         totalItems: totalItems,
         loading: this.loading(),
         actions: [

@@ -5,7 +5,7 @@ import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-p
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
 import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 import { PageHeaderAction } from '@shared/models/page-header.model';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
 
 @Component({
@@ -38,7 +38,7 @@ export class PermissionsPageComponent {
   }
 
   get formMode() {
-    return this.pageHeaderService.header().formMode || FormMode.SHOW;
+    return this.pageHeaderService.header().formMode || FORM_MODE.SHOW;
   }
 
   get actions(): PageHeaderAction[] {

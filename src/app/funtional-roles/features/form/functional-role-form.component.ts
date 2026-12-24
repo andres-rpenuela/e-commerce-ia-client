@@ -1,21 +1,6 @@
-
-import {
-  Component,
-  computed,
-  DestroyRef,
-  effect,
-  inject,
-  OnInit,
-  signal,
-} from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { JsonPipe, Location, NgTemplateOutlet } from '@angular/common';
-import {
-  AbstractControl,
-  FormBuilder,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { AbstractControl, FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -25,7 +10,7 @@ import { environment } from '../../../../environments/environment';
 
 import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 import { IconSolid } from '@shared/types/icon-font-awesome.type';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 
 import { ConfirmDialogService } from '@shared/servicies/confirm-dialog/confirm-dialog.service';
 import { LoadingService } from '@shared/servicies/loading/loading.service';
@@ -42,12 +27,11 @@ import { TranslationInputFormComponent } from '@shared/components/translation-fo
 import { DragDropSelectorComponent } from '@shared/components/drag-drop-selector/drag-drop-selector.component';
 import { DragDropItem } from '@shared/components/drag-drop-selector/models/drag-drop-item.model';
 import { DragDropSelectorConfig } from '@shared/components/drag-drop-selector/models/drag-drop-selector-config.model';
-import { DragDropSelectionChange } from '@shared/components/drag-drop-selector/models/drag-drop-selection-change.model';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { TechnicalRoleService } from '../../../technical-roles/servicies/technical-role-service';
-import { FunctionalRoleService } from '../../servicies/functional-role-service';
+import { FunctionalRoleService } from '../../servicies/functional-role.service';
 
 import { FunctionalRoleForm } from '../../models/functional-role-edit-response.model';
 import { TechnicalRoleBasic } from '../../../technical-roles/models/technical-role.model';
@@ -129,7 +113,7 @@ export default class FunctionalRoleFormComponent implements OnInit {
   protected readonly ICON_SOLID: IconSolid = ICON_SOLID;
 
   /** Modos de visualización del formulario. */
-  protected readonly FORM_MODE = FormMode;
+  protected readonly FORM_MODE = FORM_MODE;
 
   /** Indica si está habilitado el modo de depuración. */
   protected readonly debugOn: boolean = environment?.debug ?? true;
@@ -164,8 +148,8 @@ export default class FunctionalRoleFormComponent implements OnInit {
       map((data) => {
         const mode = data['mode'];
 
-        return Object.values(FormMode).includes(mode)
-          ? (mode as FormMode)
+        return Object.values(FORM_MODE).includes(mode)
+          ? (mode as FORM_MODE)
           : undefined;
       }),
     ),
@@ -198,13 +182,13 @@ export default class FunctionalRoleFormComponent implements OnInit {
    *
    * Utiliza CREATE cuando la ruta no especifica ningún modo.
    */
-  readonly mode = computed(() => this.routeMode() ?? FormMode.CREATE);
+  readonly mode = computed(() => this.routeMode() ?? FORM_MODE.CREATE);
 
   /** Indica si el formulario está en modo creación. */
-  readonly isCreateMode = computed(() => this.mode() === FormMode.CREATE);
+  readonly isCreateMode = computed(() => this.mode() === FORM_MODE.CREATE);
 
   /** Indica si el formulario está en modo edición. */
-  readonly isEditMode = computed(() => this.mode() === FormMode.EDIT);
+  readonly isEditMode = computed(() => this.mode() === FORM_MODE.EDIT);
 
 
   // ============================================================

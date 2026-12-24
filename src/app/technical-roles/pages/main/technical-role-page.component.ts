@@ -3,14 +3,14 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-page-header.component';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { PageHeaderAction } from '@shared/models/page-header.model';
 import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
 
 @Component({
   imports: [RouterOutlet, AclPageHeaderComponent, TranslatePipe, RouterLink],
-  selector: 'app-main',
+  selector: 'technical-role-page-main',
   styleUrl: './technical-role-page.component.css',
   templateUrl: './technical-role-page.component.html',
 })
@@ -39,7 +39,7 @@ export default class TechnicalRolePageComponent {
   }
 
   get formMode() {
-    return this.pageHeaderService.header().formMode || FormMode.SHOW;
+    return this.pageHeaderService.header().formMode || FORM_MODE.SHOW;
   }
 
   get actions(): PageHeaderAction[] {

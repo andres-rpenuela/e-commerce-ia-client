@@ -1,55 +1,79 @@
-<nav class="flex h-full flex-col gap-2 p-3">
 
-  <!-- Navigation -->
-  <a
-    routerLink="/functional-role"
-    routerLinkActive="bg-brand/10 text-brand"
-    (click)="navigate.emit()"
-    class="flex items-center gap-3 rounded-xl px-3 py-3
-           text-body transition-colors hover:bg-neutral-secondary"
-    [class.justify-center]="!expanded() && !mobile()"
+<nav class="flex h-full min-h-0 flex-col p-3">
+  <!-- Navigation sections -->
+  <div
+    class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden
+           scrollbar-thin scrollbar-thumb-neutral-300
+           dark:scrollbar-thumb-neutral-700 scrollbar-track-transparent"
   >
-    <i class="fa-solid fa-shield-halved text-lg"></i>
-
-    @if (expanded() || mobile()) {
-      <span class="text-sm font-medium">
-        Roles funcionales
-      </span>
+    @for (section of navigationSections; track section.id; let last = $last) {
+      <ng-container
+        [ngTemplateOutlet]="sectionTemplate"
+        [ngTemplateOutletContext]="{
+          section: section,
+          isLast: last
+        }"
+      />
     }
-  </a>
-
-  <a
-    routerLink="/technical-role"
-    routerLinkActive="bg-brand/10 text-brand"
-    (click)="navigate.emit()"
-    class="flex items-center gap-3 rounded-xl px-3 py-3
-           text-body transition-colors hover:bg-neutral-secondary"
-    [class.justify-center]="!expanded() && !mobile()"
-  >
-    <i class="fa-solid fa-user-shield text-lg"></i>
-
-    @if (expanded() || mobile()) {
-      <span class="text-sm font-medium">
-        Roles técnicos
-      </span>
-    }
-  </a>
-
-  <a
-    routerLink="/permissions"
-    routerLinkActive="bg-brand/10 text-brand"
-    (click)="navigate.emit()"
-    class="flex items-center gap-3 rounded-xl px-3 py-3
-           text-body transition-colors hover:bg-neutral-secondary"
-    [class.justify-center]="!expanded() && !mobile()"
-  >
-    <i class="fa-solid fa-key text-lg"></i>
-
-    @if (expanded() || mobile()) {
-      <span class="text-sm font-medium">
-        Permisos
-      </span>
-    }
-  </a>
-
+  </div>
 </nav>
+
+<!-- Section template -->
+<ng-template #sectionTemplate let-section="section" let-isLast="isLast">
+  <section class="flex shrink-0 flex-col gap-1">
+    <!-- Section title -->
+    @if (expanded() || mobile()) {
+      <h3
+        class="mb-1 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted"
+      >
+        {{ section.label | translate }}
+      </h3>
+    }
+
+    <!-- Navigation items -->
+    @for (item of getItems(section); track item.id) {
+      <ng-container
+        [ngTemplateOutlet]="itemTemplate"
+        [ngTemplateOutletContext]="{ item: item }"
+      />
+    }
+  </section>
+
+  <!-- Section separator -->
+  @if (navigationSections.length > 1 && !isLast) {
+    <div class="mx-3 my-1 border-t border-default/60"></div>
+  }
+</ng-template>
+
+<!-- Navigation item template -->
+<ng-template #itemTemplate let-item="item">
+  <a
+    [routerLink]="item.route"
+    routerLinkActive="bg-brand/10 text-brand font-semibold"
+    [routerLinkActiveOptions]="{ exact: true }"
+    (click)="navigate.emit()"
+    class="group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5
+           text-body transition-all duration-200 hover:bg-neutral-secondary
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+    [class.justify-center]="!expanded() && !mobile()"
+    [attr.aria-label]="item.label | translate"
+    [attr.title]="!expanded() && !mobile() ? (item.label | translate) : null"
+  >
+    <!-- Navigation icon -->
+    <i
+      [ngClass]="[
+        item.icon,
+        'flex h-5 w-5 shrink-0 items-center justify-center text-lg',
+        'transition-transform duration-200 group-hover:scale-110'
+      ]"
+      aria-hidden="true"
+    ></i>
+
+    <!-- Navigation label -->
+    @if (expanded() || mobile()) {
+      <span class="min-w-0 truncate text-sm font-medium">
+        {{ item.label | translate }}
+      </span>
+    }
+  </a>
+</ng-template>

@@ -1,0 +1,275 @@
+@if (loading()) {
+  <section
+    class="mt-6 flex min-h-80 flex-col items-center justify-center gap-4 rounded-2xl border border-default bg-neutral-primary p-8"
+  >
+    <shared-spinner label="spinner.label.loading.context-roles" />
+
+    <p class="text-sm text-muted">
+      {{ 'spinner.label.loading.context-roles' | translate }}
+    </p>
+  </section>
+} @else {
+  @if (contextRole(); as role) {
+    <div class="mt-6 flex flex-col gap-6">
+
+      <!-- ========================================================= -->
+      <!-- CONTEXT ROLE HEADER                                       -->
+      <!-- ========================================================= -->
+
+      <section
+        class="overflow-hidden rounded-2xl border border-default bg-neutral-primary shadow-sm"
+      >
+        <div class="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
+
+          <!-- Context icon -->
+          <div
+            class="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand"
+          >
+            <i
+              [class]="ICON_SOLID.LAYER_GROUP + ' text-3xl'"
+              aria-hidden="true"
+            ></i>
+          </div>
+
+          <!-- Context information -->
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="text-xl font-bold tracking-tight text-heading sm:text-2xl">
+                {{ role.name }}
+              </h2>
+
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full border border-default bg-neutral-secondary px-3 py-1 text-xs font-medium text-muted"
+              >
+                <i
+                  [class]="ICON_SOLID.CIRCLE_DOT + ' text-xs'"
+                  aria-hidden="true"
+                ></i>
+
+                {{ role.contextType }}
+              </span>
+            </div>
+
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              {{ 'contextRole.detail.subtitle' | translate }}
+            </p>
+          </div>
+
+          <!-- Context code -->
+          <div
+            class="flex shrink-0 flex-col gap-1 rounded-xl border border-default bg-neutral-secondary/50 px-4 py-3"
+          >
+            <span class="text-xs font-medium uppercase tracking-wider text-muted">
+              {{ 'contextRole.detail.code' | translate }}
+            </span>
+
+            <code class="text-sm font-semibold text-body">
+              {{ role.code }}
+            </code>
+          </div>
+        </div>
+
+        <!-- Context description -->
+        @if (role.description) {
+          <div class="border-t border-default px-6 py-5">
+            <div class="flex items-start gap-3">
+              <i
+                [class]="ICON_SOLID.CIRCLE_INFO + ' mt-0.5 text-muted'"
+                aria-hidden="true"
+              ></i>
+
+              <p class="text-sm leading-relaxed text-body">
+                {{ role.description }}
+              </p>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- FUNCTIONAL ROLE SUMMARY                                   -->
+      <!-- ========================================================= -->
+
+      <section
+        class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+      >
+        <!-- Total functional roles -->
+        <article
+          class="flex items-center gap-4 rounded-2xl border border-default bg-neutral-primary p-5 shadow-sm"
+        >
+          <div
+            class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand"
+          >
+            <i
+              [class]="ICON_SOLID.USER_GROUP + ' text-xl'"
+              aria-hidden="true"
+            ></i>
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-muted">
+              {{ 'contextRole.detail.totalFunctionalRoles' | translate }}
+            </p>
+
+            <p class="mt-1 text-2xl font-bold tabular-nums text-heading">
+              {{ totalFunctionalRoles() }}
+            </p>
+          </div>
+        </article>
+
+        <!-- Context type -->
+        <article
+          class="flex items-center gap-4 rounded-2xl border border-default bg-neutral-primary p-5 shadow-sm"
+        >
+          <div
+            class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-neutral-secondary text-body"
+          >
+            <i
+              [class]="ICON_SOLID.SITEMAP + ' text-xl'"
+              aria-hidden="true"
+            ></i>
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-muted">
+              {{ 'contextRole.detail.contextType' | translate }}
+            </p>
+
+            <p class="mt-1 truncate text-lg font-semibold text-heading">
+              {{ role.contextType }}
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- FUNCTIONAL ROLES                                          -->
+      <!-- ========================================================= -->
+
+      <section
+        class="overflow-hidden rounded-2xl border border-default bg-neutral-primary shadow-sm"
+      >
+        <!-- Section heading -->
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 border-b border-default p-6"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand"
+            >
+              <i
+                [class]="ICON_SOLID.USER_GROUP + ' text-lg'"
+                aria-hidden="true"
+              ></i>
+            </div>
+
+            <div>
+              <h3 class="font-semibold text-heading">
+                {{ 'contextRole.detail.functionalRolesTitle' | translate }}
+              </h3>
+
+              <p class="mt-1 text-sm text-muted">
+                {{ 'contextRole.detail.functionalRolesDescription' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <span
+            class="inline-flex min-w-9 items-center justify-center rounded-lg border border-default bg-neutral-secondary px-3 py-1.5 text-sm font-semibold tabular-nums text-body"
+          >
+            {{ totalFunctionalRoles() }}
+          </span>
+        </div>
+
+        <!-- Functional roles list -->
+        @if (functionalRoles().length > 0) {
+          <div class="divide-y divide-default">
+            @for (functionalRole of functionalRoles(); track functionalRole.id) {
+              <article
+                class="group flex items-center gap-4 px-6 py-5 transition-colors duration-200 hover:bg-neutral-secondary/40"
+              >
+                <!-- Role icon -->
+                <div
+                  class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-neutral-secondary text-body transition-colors group-hover:bg-brand/10 group-hover:text-brand"
+                >
+                  <i
+                    [class]="ICON_SOLID.SHIELD_HALVED + ' text-lg'"
+                    aria-hidden="true"
+                  ></i>
+                </div>
+
+                <!-- Role name -->
+                <div class="min-w-0 flex-1">
+                  <h4 class="truncate text-sm font-semibold text-heading">
+                    {{ functionalRole.name }}
+                  </h4>
+                </div>
+
+                <!-- Association status -->
+                <div
+                  class="flex shrink-0 items-center gap-2 rounded-full bg-neutral-secondary px-3 py-2"
+                >
+                  <i
+                    [class]="ICON_SOLID.CIRCLE_CHECK + ' text-sm text-brand'"
+                    aria-hidden="true"
+                  ></i>
+
+                  <span class="hidden text-xs font-medium text-muted sm:inline">
+                    {{ 'contextRole.detail.associated' | translate }}
+                  </span>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <!-- Empty state -->
+          <div
+            class="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center"
+          >
+            <div
+              class="mb-5 flex size-16 items-center justify-center rounded-2xl bg-neutral-secondary text-muted"
+            >
+              <i
+                [class]="ICON_SOLID.INBOX + ' text-2xl'"
+                aria-hidden="true"
+              ></i>
+            </div>
+
+            <h4 class="font-semibold text-heading">
+              {{ 'contextRole.detail.noFunctionalRoles' | translate }}
+            </h4>
+
+            <p class="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+              {{ 'contextRole.detail.noFunctionalRolesDescription' | translate }}
+            </p>
+          </div>
+        }
+      </section>
+    </div>
+  } @else {
+    <!-- =========================================================== -->
+      <!-- CONTEXT ROLE NOT FOUND                                      -->
+      <!-- =========================================================== -->
+
+    <section
+      class="mt-6 flex min-h-80 flex-col items-center justify-center rounded-2xl border border-default bg-neutral-primary p-8 text-center shadow-sm"
+    >
+      <div
+        class="mb-5 flex size-16 items-center justify-center rounded-2xl bg-neutral-secondary text-muted"
+      >
+        <i
+          [class]="ICON_SOLID.CIRCLE_EXCLAMATION + ' text-2xl'"
+          aria-hidden="true"
+        ></i>
+      </div>
+
+      <h3 class="text-lg font-semibold text-heading">
+        {{ 'contextRole.detail.notFound' | translate }}
+      </h3>
+
+      <p class="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+        {{ 'contextRole.detail.notFoundDescription' | translate }}
+      </p>
+    </section>
+  }
+}

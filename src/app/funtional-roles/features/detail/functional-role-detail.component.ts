@@ -22,14 +22,14 @@ import { FunctionalRole } from '../../models/functional-role.model';
 import { PageHeaderAction } from '@shared/models/page-header.model';
 
 // Types
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
 
 // Constants
 import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 
 // Services
-import { FunctionalRoleService } from '../../servicies/functional-role-service';
+import { FunctionalRoleService } from '../../servicies/functional-role.service';
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
 import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/http-error-handler.service';
 import { ConfirmDialogService } from '@shared/servicies/confirm-dialog/confirm-dialog.service';
@@ -97,7 +97,7 @@ export default class FunctionalRoleDetailComponent implements OnInit {
   protected readonly ICON_SOLID = ICON_SOLID;
 
   /** Modos de funcionamiento de los formularios. */
-  protected readonly FormMode = FormMode;
+  protected readonly FormMode = FORM_MODE;
 
 
   // ============================================================
@@ -223,7 +223,7 @@ export default class FunctionalRoleDetailComponent implements OnInit {
         icon: ICON_SOLID.SHIELD_HALVED,
         title: 'functional-role.show.title',
         subtitle: 'functional-role.show.subtitle',
-        formMode: FormMode.SHOW,
+        formMode: FORM_MODE.SHOW,
         actions,
       });
     });

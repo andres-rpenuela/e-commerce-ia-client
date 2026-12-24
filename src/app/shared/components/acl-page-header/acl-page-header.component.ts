@@ -71,7 +71,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { PageHeaderAction } from '@shared/models/page-header.model';
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
 
 /**
@@ -111,7 +111,7 @@ export class AclPageHeaderComponent {
   protected readonly PageHeaderActionType = PageHeaderActionType;
 
   /** Modos de visualización disponibles. */
-  protected readonly FormMode = FormMode;
+  protected readonly FormMode = FORM_MODE;
 
   // ============================================================
   // INPUTS
@@ -127,7 +127,7 @@ export class AclPageHeaderComponent {
   readonly description = input<string | null>(null);
 
   /** Modo de visualización de la página. */
-  readonly mode = input<FormMode | null>(null);
+  readonly mode = input<FORM_MODE | null>(null);
 
   /** Indica si se deben ocultar las acciones durante la carga. */
   readonly loading = input(false);

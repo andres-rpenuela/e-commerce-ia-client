@@ -1,0 +1,16 @@
+<shared-acl-page-header
+  [title]="title | translate"
+  [description]="subtitle | translate"
+  [icon]="icon"
+  [mode]="formMode"
+  [totalItems]="totalItems"
+  [loading]="isLoading"
+  [actions]="actions"
+/>
+
+<!-------------------
+CONTENT PAGE
+-------------------->
+<section class="mt-6">
+  <router-outlet />
+</section>

@@ -14,7 +14,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { JsonPipe } from '@angular/common';
 
-import { FunctionalRoleService } from '../../servicies/functional-role-service';
 import { FunctionalRoleBasic } from '../../models/functional-role.model';
 
 import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/http-error-handler.service';
@@ -24,7 +23,7 @@ import { PaginationService } from '@shared/servicies/pagination/pagination.servi
 
 import { PageResponse } from '@shared/models/page-response.model';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 
 import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 
@@ -32,6 +31,7 @@ import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-p
 import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { FunctionalRoleService } from '../../servicies/functional-role.service';
 
 /**
  * Componente encargado de mostrar y gestionar el listado
@@ -121,7 +121,7 @@ export default class FunctionalRoleListComponent implements OnInit {
   protected readonly ICON_SOLID = ICON_SOLID;
 
   /** Modos de formulario disponibles en la aplicación. */
-  protected readonly FormMode = FormMode;
+  protected readonly FormMode = FORM_MODE;
 
   // ============================================================
   // CONSTRUCTOR
@@ -358,7 +358,7 @@ export default class FunctionalRoleListComponent implements OnInit {
     this.loading.set(true);
 
     this.functionalRoleService
-      .findAllFunctionalRoleBasic(
+      .findFunctionalRoleBasicPage(
         forceRefresh,
         this.currentPage(),
         this.paginationService.pageSize()

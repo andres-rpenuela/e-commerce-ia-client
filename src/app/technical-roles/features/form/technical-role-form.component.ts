@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { JsonPipe, Location, NgTemplateOutlet } from '@angular/common';
 import { TechnicalRoleService } from '../../servicies/technical-role-service';
 import { PermissionService } from '../../../permissions/services/permission.service';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { TECHNICAL_ROLE_TRANSLATION } from '@shared/contants/technical-role-translation.enum';
 import { forkJoin, Observable, of } from 'rxjs';
 import { AclTreeNode } from '@shared/models/acl-tree-node.model';
@@ -83,7 +83,7 @@ export default class TechnicalRoleFormComponent implements OnInit {
   readonly id = signal<number | null>(null);
 
   /** Modo de funcionamiento del formulario. */
-  readonly mode = computed<FormMode>(() => (this.id() === null ? FormMode.CREATE : FormMode.EDIT));
+  readonly mode = computed<FORM_MODE>(() => (this.id() === null ? FORM_MODE.CREATE : FORM_MODE.EDIT));
 
   /** Estado de carga del formulario. */
   readonly loading: WritableSignal<boolean> = signal(false);
@@ -96,9 +96,9 @@ export default class TechnicalRoleFormComponent implements OnInit {
   // ---------------------------------------------------------
   // Acciones
   // ---------------------------------------------------------
-  readonly isReadOnly = computed(() => this.mode() === FormMode.SHOW);
-  readonly isCreating = computed(() => this.mode() === FormMode.CREATE);
-  readonly isEdit = computed(() => this.mode() === FormMode.EDIT);
+  readonly isReadOnly = computed(() => this.mode() === FORM_MODE.SHOW);
+  readonly isCreating = computed(() => this.mode() === FORM_MODE.CREATE);
+  readonly isEdit = computed(() => this.mode() === FORM_MODE.EDIT);
 
   // ---------------------------------------------------------
   // Mensajes de traduccion dinamios
@@ -151,7 +151,7 @@ export default class TechnicalRoleFormComponent implements OnInit {
 
       if( this.isEdit() && this.id()! ){
         this.pageHeaderService.setHeader({
-          icon: ICON_SOLID.SHIELD_HALVED,
+          icon: ICON_SOLID.USER_SHIELD,
           title: 'technical-role.create.title',
           subtitle: 'technical-role.create.subtitle',
           formMode: this.mode(),
@@ -189,7 +189,7 @@ export default class TechnicalRoleFormComponent implements OnInit {
 
       }else{
         this.pageHeaderService.setHeader({
-          icon: ICON_SOLID.SHIELD_HALVED,
+          icon: ICON_SOLID.USER_SHIELD,
           title: 'technical-role.create.title',
           subtitle: 'technical-role.create.subtitle',
           formMode: this.mode(),
@@ -556,5 +556,5 @@ export default class TechnicalRoleFormComponent implements OnInit {
     return this.fieldForm(nameField!)?.hasError(errorCode);
   }
 
-  protected readonly FormMode = FormMode;
+  protected readonly FormMode = FORM_MODE;
 }

@@ -1,4 +1,4 @@
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
 import { IconFontAwesome } from '@shared/contants/icon-font-awesome.data';
 
@@ -40,6 +40,6 @@ export interface PageHeader {
   subtitle?: string;
   totalItems?: number;
   loading?: boolean;
-  formMode?: FormMode;
+  formMode?: FORM_MODE;
   actions?: PageHeaderAction[];
 }

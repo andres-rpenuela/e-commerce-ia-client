@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 
 export const TECHNICAL_ROLE_ROUTES: Routes = [
   {
@@ -18,17 +18,17 @@ export const TECHNICAL_ROLE_ROUTES: Routes = [
       {
         path: 'create',
         loadComponent: () => import('./features/form/technical-role-form.component'),
-        data: { mode: FormMode.CREATE },
+        data: { mode: FORM_MODE.CREATE },
       },
       {
         path: 'edit/:id',
         loadComponent: () => import('./features/form/technical-role-form.component'),
-        data: { mode: FormMode.EDIT },
+        data: { mode: FORM_MODE.EDIT },
       },
       {
         path: 'show/:id',
         loadComponent: () => import('./features/detail/technical-role-detail.component'),
-        data: { mode: FormMode.SHOW },
+        data: { mode: FORM_MODE.SHOW },
       }
     ],
   }

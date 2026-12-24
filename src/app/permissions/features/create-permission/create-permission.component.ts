@@ -20,7 +20,7 @@ import { LoadingService } from '@shared/servicies/loading/loading.service';
 import { CreatePermissionCommand } from '../../models/create-permission-command.model';
 import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
 
 @Component({
@@ -63,7 +63,7 @@ export class CreatePermissionComponent implements OnInit {
   protected readonly ICON_SOLID = ICON_SOLID;
 
   /** Modos de formulario disponibles en la aplicación. */
-  protected readonly FormMode = FormMode;
+  protected readonly FormMode = FORM_MODE;
 
   protected readonly actions: [PermissionAction, string][] = Array.from(
     PERMISSION_ACTIONS.entries(),
@@ -108,10 +108,10 @@ export class CreatePermissionComponent implements OnInit {
       }
 
       this.pageHeaderService.setHeader({
-        icon: ICON_SOLID.SHIELD_HALVED,
+        icon: ICON_SOLID.KEY,
         title: 'permissions.create.title',
         subtitle: 'permissions.create.subtitle',
-        formMode: FormMode.CREATE,
+        formMode: FORM_MODE.CREATE,
         loading: this._loadingService.loading(),
         actions: [
           {

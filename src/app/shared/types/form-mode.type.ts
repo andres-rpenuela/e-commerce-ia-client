@@ -2,9 +2,9 @@
 /**
  * Modos de funcionamiento de un formulario.
  */
-export enum FormMode {
+export enum FORM_MODE {
   CREATE = 'create',
   EDIT = 'edit',
   SHOW = 'show',
 }
-export type FORM_MODE = typeof FormMode[keyof typeof FormMode];
+export type FormMode = typeof FORM_MODE[keyof typeof FORM_MODE];

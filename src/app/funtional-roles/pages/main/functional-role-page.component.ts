@@ -6,7 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { PageHeaderAction } from '@shared/models/page-header.model';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
 
@@ -49,7 +49,7 @@ export default class FunctionalRolePageComponent {
   }
 
   get formMode() {
-    return this.pageHeaderService.header().formMode || FormMode.SHOW;
+    return this.pageHeaderService.header().formMode || FORM_MODE.SHOW;
   }
 
   get actions(): PageHeaderAction[] {

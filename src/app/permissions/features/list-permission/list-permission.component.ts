@@ -27,7 +27,7 @@ import { ToastService } from '@shared/servicies/toast/toast-service';
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
 
 import { AclNodeType } from '@shared/types/acl-node.type';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
 
 import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
@@ -101,7 +101,7 @@ export class ListPermissionComponent implements OnInit {
   protected readonly ICON_SOLID = ICON_SOLID;
 
   /** Modos de formulario disponibles en la aplicación. */
-  protected readonly FormMode = FormMode;
+  protected readonly FormMode = FORM_MODE;
 
 
   // ============================================================
@@ -137,7 +137,7 @@ export class ListPermissionComponent implements OnInit {
       const loading = this.loading();
 
       this.pageHeaderService.setHeader({
-        icon: ICON_SOLID.SHIELD_HALVED,
+        icon: ICON_SOLID.KEY,
         title: 'permissions.list.title',
         subtitle: 'permissions.list.subtitle',
         totalItems,

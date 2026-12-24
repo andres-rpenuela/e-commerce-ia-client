@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
-import { Observable, of, tap } from 'rxjs';
+import { EMPTY, expand, Observable, of, reduce, tap } from 'rxjs';
 
 import { FunctionalRole, FunctionalRoleBasic } from '../models/functional-role.model';
 
@@ -74,23 +74,19 @@ export class FunctionalRoleService {
   // ============================================================
 
   /**
-   * Recupera el listado paginado de roles funcionales.
+   * Recupera una página de roles funcionales básicos.
    *
-   * <p>Si existe una respuesta válida en caché para la página y el
-   * tamaño solicitados, y no se solicita una actualización forzada,
-   * devuelve los datos almacenados sin realizar una petición HTTP.</p>
+   * Utiliza la caché cuando está disponible y no se fuerza
+   * la actualización de los datos.
    *
-   * <p>Cuando no existe una entrada válida o se solicita una
-   * actualización forzada, consulta el backend y almacena la respuesta
-   * correspondiente a la combinación de página y tamaño.</p>
+   * @param forceRefresh Indica si se debe ignorar la caché.
+   * @param page Índice de la página (base cero).
+   * @param size Número máximo de elementos por página.
+   * @returns Respuesta paginada de roles funcionales básicos.
    *
-   * @param forceRefresh indica si debe ignorarse la caché local.
-   * @param page índice de la página solicitada (base cero).
-   * @param size número de elementos solicitados por página.
-   * @returns observable con la respuesta paginada de roles funcionales.
    * @since 1.0.0
    */
-  public findAllFunctionalRoleBasic(
+  public findFunctionalRoleBasicPage(
     forceRefresh: boolean = false,
     page: number = 0,
     size: number = 10
@@ -128,6 +124,47 @@ export class FunctionalRoleService {
           )
         )
       );
+  }
+
+  /**
+   * Recupera todos los roles funcionales básicos.
+   *
+   * Recorre automáticamente las páginas disponibles y combina
+   * sus elementos en una única colección.
+   *
+   * @param forceRefresh Indica si se debe ignorar la caché.
+   * @param size Número máximo de elementos por página.
+   * @returns Colección completa de roles funcionales básicos.
+   *
+   * @since 1.0.0
+   */
+  public findAllFunctionalRoleBasic(
+    forceRefresh: boolean = false,
+    size: number = 100
+  ): Observable<FunctionalRoleBasic[]> {
+
+    return this.findFunctionalRoleBasicPage(
+      forceRefresh,
+      0,
+      size
+    ).pipe(
+      expand(response =>
+        response.hasNext
+          ? this.findFunctionalRoleBasicPage(
+            forceRefresh,
+            response.page + 1,
+            size
+          )
+          : EMPTY
+      ),
+      reduce(
+        (roles, response) => [
+          ...roles,
+          ...response.content
+        ],
+        [] as FunctionalRoleBasic[]
+      )
+    );
   }
 
   findById(

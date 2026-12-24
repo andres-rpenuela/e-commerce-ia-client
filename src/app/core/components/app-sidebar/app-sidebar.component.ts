@@ -1,5 +1,11 @@
+
 import { Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { NAVIGATION_SECTIONS } from '@core/components/app-sidebar/data/navigation.data';
+import { TranslatePipe } from '@ngx-translate/core';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NavigationSection } from '@core/components/app-sidebar/models/navigation-section.model';
+import { NavigationItem } from '@core/components/app-sidebar/models/navigation-item.model';
 
 /**
  * Menú lateral de navegación de la aplicación.
@@ -12,9 +18,12 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   standalone: true,
   imports: [
     RouterLink,
-    RouterLinkActive
+    RouterLinkActive,
+    TranslatePipe,
+    NgClass,
+    NgTemplateOutlet
   ],
-  templateUrl: './app-sidebar.component.html'
+  templateUrl: './app-sidebar.component.html',
 })
 export class AppSidebarComponent {
 
@@ -26,4 +35,22 @@ export class AppSidebarComponent {
 
   /** Evento emitido al seleccionar una opción de navegación. */
   readonly navigate = output<void>();
+
+  /** Secciones disponibles en el menú lateral. */
+  protected readonly navigationSections: NavigationSection[] = NAVIGATION_SECTIONS;
+
+  /**
+   * Returns the navigation items belonging to a section.
+   *
+   * @param section Navigation section.
+   * @returns Navigation items or an empty array.
+   *
+   * @author Andrés Ruiz Peñuela
+   * @since 1.0.0
+   */
+  protected getItems(section: NavigationSection): NavigationItem[] {
+    return Array.isArray(section.items)
+      ? section.items as NavigationItem[]
+      : [];
+  }
 }

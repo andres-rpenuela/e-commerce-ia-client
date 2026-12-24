@@ -19,7 +19,7 @@ import { AclDetailComponent } from '@shared/components/acl-panel/components/acl-
 import { AclPanelComponent } from '@shared/components/acl-panel/acl-panel.component';
 import { HttpErrorHandlerService } from '@shared/servicies/http-error-handler/http-error-handler.service';
 import { AclPageHeaderComponent } from '@shared/components/acl-page-header/acl-page-header.component';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
 import { ConfirmDialogService } from '@shared/servicies/confirm-dialog/confirm-dialog.service';
 import { PageHeaderActionType } from '@shared/types/page-header-action.type';
@@ -97,15 +97,15 @@ export default class TechnicalRoleDetailComponent implements OnInit {
   protected readonly ICON_SOLID = ICON_SOLID;
 
   /** Modos de formulario disponibles en la aplicación. */
-  protected readonly FormMode = FormMode;
+  protected readonly FormMode = FORM_MODE;
 
   constructor() {
     effect(() => {
       this.pageHeaderService.setHeader({
-        icon: ICON_SOLID.SHIELD_HALVED,
+        icon: ICON_SOLID.USER_SHIELD,
         title: 'technical-role.create.title',
         subtitle: 'technical-role.create.subtitle',
-        formMode: FormMode.SHOW,
+        formMode: FORM_MODE.SHOW,
         loading: this.loading(),
         actions: [
           {

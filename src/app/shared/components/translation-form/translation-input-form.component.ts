@@ -44,7 +44,7 @@ import {
 import { JsonPipe, NgTemplateOutlet } from '@angular/common';
 import { LabelFormComponent } from '@shared/components/label-form/label-form.component';
 import { ICON_SOLID } from '@shared/contants/icon-font-awesome.data';
-import { FormMode } from '@shared/types/form-mode.type';
+import { FORM_MODE } from '@shared/types/form-mode.type';
 import { IconSolid } from '@shared/types/icon-font-awesome.type';
 
 
@@ -78,7 +78,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
   });
 
   // State
-  protected readonly formMode = signal<FormMode>(FormMode.CREATE);
+  protected readonly formMode = signal<FORM_MODE>(FORM_MODE.CREATE);
 
   protected readonly editingLocaleId = signal<number | null>(null);
 
@@ -89,7 +89,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
   protected readonly disabled = signal(false);
 
   protected readonly modalTitle = computed(() =>
-    this.formMode() === FormMode.CREATE
+    this.formMode() === FORM_MODE.CREATE
       ? 'form.title.translation.new'
       : 'form.title.translation.update',
   );
@@ -230,7 +230,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
       return;
     }
 
-    this.formMode.set(FormMode.CREATE);
+    this.formMode.set(FORM_MODE.CREATE);
     this.editingLocaleId.set(null);
 
     this.resetTranslationForm();
@@ -260,7 +260,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
     };
 
     this.translations.update((current) => {
-      if (this.formMode() === FormMode.CREATE) {
+      if (this.formMode() === FORM_MODE.CREATE) {
         return [...current, newTranslation];
       }
 
@@ -294,7 +294,7 @@ export class TranslationInputFormComponent implements ControlValueAccessor {
       return;
     }
 
-    this.formMode.set(FormMode.EDIT);
+    this.formMode.set(FORM_MODE.EDIT);
     this.editingLocaleId.set(translation.localeId);
 
     this.resetTranslationForm();
