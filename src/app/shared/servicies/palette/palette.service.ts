@@ -2,7 +2,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, linkedSignal, signal, WritableSignal } from '@angular/core';
 import { PLATFORM_ID } from '@angular/core';
-import { Palette } from '@shared/types/palette';
+import { Palette } from '@core/components/app-header/types/palette';
 import { environment } from '../../../../environments/environment';
 import { availablePalettes } from '@shared/contants/palette.data';
 import { palettes } from '@shared/contants/palette.enum';

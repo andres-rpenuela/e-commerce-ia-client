@@ -1,12 +1,12 @@
 
 import { Injectable, signal } from '@angular/core';
-import { ToastMessage } from '@shared/models/toast.model';
+import { ToastMessage } from '@shared/components/toast/models/toast.model';
 import { ToastComponent } from '@shared/components/toast/toast.component';
 import {
   TOAST_TYPE,
   TOAST_TYPE_KEYS,
   ToastType
-} from '@shared/types/toast.type';
+} from '@shared/components/toast/types/toast.type';
 
 
 

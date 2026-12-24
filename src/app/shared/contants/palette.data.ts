@@ -1,4 +1,4 @@
-import { Palette } from '@shared/types/palette';
+import { Palette } from '@core/components/app-header/types/palette';
 import { palettes } from '@shared/contants/palette.enum';
 
 /**

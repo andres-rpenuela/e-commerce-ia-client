@@ -69,10 +69,10 @@ import { Component, computed, input, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { PageHeaderAction } from '@shared/models/page-header.model';
+import { PageHeaderAction } from '@core/components/app-header/models/page-header.model';
 import { PageHeaderService } from '@shared/servicies/page-header/page-header-service';
 import { FORM_MODE } from '@shared/types/form-mode.type';
-import { PageHeaderActionType } from '@shared/types/page-header-action.type';
+import { PageHeaderActionType } from '@core/components/app-header/types/page-header-action.type';
 
 /**
  * Componente compartido para mostrar las cabeceras

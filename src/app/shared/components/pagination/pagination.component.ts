@@ -1,7 +1,7 @@
 
 import { Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { PaginationItem } from '@shared/types/page-item.type';
+import { PaginationItem } from '@shared/components/pagination/types/page-item.type';
 
 /**
  * Componente compartido encargado de representar los controles
