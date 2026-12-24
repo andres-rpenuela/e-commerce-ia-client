@@ -1,4 +1,4 @@
-import { PermissionTree } from '../../permissions/models/permission-tree.model';
+import { PermissionTree } from '../../roles/permissions/models/permission-tree.model';
 
 export interface PermissionTreeCache {
   data: PermissionTree[];

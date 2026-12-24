@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
-import { PERMISSION_ROUTES } from './permissions/permission.routes';
-import { TECHNICAL_ROLE_ROUTES } from './technical-roles/technical-role.route';
-import { FUNCTIONAL_ROLE_ROUTES } from './funtional-roles/functional-role.route';
-import { CONTEXT_ROLE_ROUTES } from './context-role/context-role.route';
+import { PERMISSION_ROUTES } from './roles/permissions/permission.routes';
+import { TECHNICAL_ROLE_ROUTES } from './roles/technical-roles/technical-role.route';
+import { FUNCTIONAL_ROLE_ROUTES } from './roles/funtional-roles/functional-role.route';
+import { CONTEXT_ROLE_ROUTES } from './roles/context-role/context-role.route';
 
 
 export const routes: Routes = [

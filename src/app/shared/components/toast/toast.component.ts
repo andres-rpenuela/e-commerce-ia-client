@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ToastService } from '@shared/servicies/toast/toast-service';
-import { TOAST_TYPE_KEYS } from '@shared/types/toast.type';
+import { TOAST_TYPE_KEYS } from '@shared/components/toast/types/toast.type';
 
 @Component({
   imports: [TranslatePipe],
