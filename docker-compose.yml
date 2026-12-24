@@ -36,8 +36,8 @@ services:
       - /app/node_modules # 💡 Protege el node_modules interno del contenedor
     ports:
       - "4200:4200"
-    environment:
-      - NODE_ENV=development
+#    environment:
+#      - NODE_ENV=development
     # 💡 Instalamos dependencias primero y luego levantamos Angular
     command: sh -c "npm install && npm run dev"
 

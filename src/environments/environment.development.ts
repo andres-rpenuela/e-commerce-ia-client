@@ -1,19 +1,22 @@
 export const environment = {
-  production: false, // Se mantiene en false para permitir depuración rápida en staging
-  debug:  import.meta.env['NG_APP_DEBUG'], // Desactiva la depuración en producción
+  production: import.meta.env['NG_APP_ENV'] ?? 'dev', // Enciende optimizaciones estrictas de producción en Angular
+  debug:  import.meta.env['NG_APP_DEBUG']  ?? false, // Desactiva la depuración en producción
 
-  apiUrl: import.meta.env['NG_APP_API_URL'],
+  apiUrl: import.meta.env['NG_APP_API_URL'] ?? 'http://localhost:8080/api/v1',
+
 
   environmentName: import.meta.env['NG_APP_ENV_NAME'],
-  environmentProfile: import.meta.env['NG_APP_ENV'], // 'local'
+  environmentProfile: import.meta.env['NG_APP_ENV'], // 'production'
+
+  // Esto dejaría de ser secreto cuando se carga en enviromantes, solo para pruebas
   basicAuth: {
     username: import.meta.env['NG_APP_BASIC_AUTH_USERNAME'],
     password: import.meta.env['NG_APP_BASIC_AUTH_PASSWORD']
   },
 
   palette: {
-    enable: true,
+    enable: import.meta.env['NG_APP_ENABLE_PALETTE'] === false,
     default: 'indigo',
-    appPalette: import.meta.env['NG_APP_PALETTE']
+    appPalette: import.meta.env['NG_APP_PALETTE'] ?? 'indigo'
   }
 };

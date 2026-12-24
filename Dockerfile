@@ -1,38 +1,79 @@
-# --- ETAPA 1: Dependencias y Pruebas ---
+
+# ==============================================================================
+# STAGE 1: DEPENDENCIES AND TESTS
+# ==============================================================================
+
 FROM node:24.21.0-alpine AS base
+
 WORKDIR /app
+
+# Install dependencies
 COPY package*.json ./
 RUN npm ci
+
+# Copy application source
 COPY . .
+
+# Run automated tests
 RUN npm run test:ci
 
-# --- ETAPA 2: Compilación según el entorno ---
+
+# ==============================================================================
+# STAGE 2: ANGULAR BUILD
+# ==============================================================================
+
 FROM base AS builder
+
+# Angular build configuration:
+# development : dev | preproduction: pre | production: pro
 ARG ENV_CONFIG=production
+
+# Application environment
+ARG NG_APP_ENV=production
+ARG NG_APP_ENV_NAME=Producción
+ARG NG_APP_DEBUG=false
+
+# Backend API
+ARG NG_APP_API_URL
+
+# Palette configuration
+ARG NG_APP_ENABLE_PALETTE=true
+ARG NG_APP_PALETTE=indigo
+
+# Verify environment variables without exposing their values
+RUN node -e "\
+console.log('ENV_CONFIG:', process.env.ENV_CONFIG); \
+console.log('NG_APP_ENV:', process.env.NG_APP_ENV); \
+console.log('NG_APP_ENV_NAME:', Boolean(process.env.NG_APP_ENV_NAME)); \
+console.log('NG_APP_API_URL:', Boolean(process.env.NG_APP_API_URL)); \
+console.log('NG_APP_DEBUG:', process.env.NG_APP_DEBUG); \
+console.log('NG_APP_ENABLE_PALETTE:', process.env.NG_APP_ENABLE_PALETTE); \
+console.log('NG_APP_PALETTE:', process.env.NG_APP_PALETTE); \
+"
+
+# Generate Angular application
 RUN npm run build -- --configuration=${ENV_CONFIG}
 
-# --- ETAPA 3: Servidor de Producción Ligero (Nginx optimizado para Render) ---
+
+# ==============================================================================
+# STAGE 3: NGINX PRODUCTION SERVER
+# ==============================================================================
+
 FROM nginx:1.25-alpine AS runner
-COPY --from=builder /app/dist/e-commerce-ia-client/browser /usr/share/nginx/html
 
-# Configuración profesional de Nginx para Render (Soporta SPA routing y proxies)
-RUN echo 'server { \
-    listen 80; \
-    server_name localhost; \
-    root /usr/share/nginx/html; \
-    index index.html index.htm; \
-    \
-    # Soporte para las rutas dinámicas de Angular \
-    location / { \
-        try_files $uri $uri/ /index.html; \
-    } \
-    \
-    # Optimización para manejo de errores comunes en la nube \
-    error_page 500 502 503 504 /5x.html; \
-    location = /5x.html { \
-        root /usr/share/nginx/html; \
-    } \
-}' > /etc/nginx/conf.d/default.conf
+# Remove default Nginx configuration
+RUN rm -f /etc/nginx/conf.d/default.conf
 
+# Copy Angular production build
+COPY --from=builder \
+    /app/dist/e-commerce-ia-client/browser \
+    /usr/share/nginx/html
+
+# Copy custom Nginx configuration
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Expose HTTP port
 EXPOSE 80
+
+# Start Nginx
 CMD ["nginx", "-g", "daemon off;"]
