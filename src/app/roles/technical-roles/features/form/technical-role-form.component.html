@@ -364,7 +364,7 @@
 
 </ng-template>
 
-@if( debugOn ){
+@if( debugOn() ){
   <!-- code -->
   <pre>{{ form.controls['code'].value | json }}</pre>
   <p>Valid: {{ form.controls['code'].valid }}</p>

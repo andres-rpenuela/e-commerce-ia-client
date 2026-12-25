@@ -62,42 +62,43 @@
   <div class="flex items-center gap-1 sm:gap-2">
 
     <!-- Palette selector -->
-    <div class="dropdown dropdown-end">
+    @if ( enablePalette() ){
+      <div class="dropdown dropdown-end">
 
-      <button
-        type="button"
-        tabindex="0"
-        class="inline-flex size-10 items-center justify-center
+        <button
+          type="button"
+          tabindex="0"
+          class="inline-flex size-10 items-center justify-center
                rounded-xl text-body transition-colors
                hover:bg-neutral-secondary
                focus-visible:outline-2
                focus-visible:outline-offset-2
                focus-visible:outline-brand"
-        aria-label="Seleccionar paleta de colores"
-        title="Cambiar paleta"
-      >
-        <i
-          class="fa-solid fa-palette text-lg"
-          aria-hidden="true"
-        ></i>
-      </button>
+          aria-label="Seleccionar paleta de colores"
+          title="Cambiar paleta"
+        >
+          <i
+            class="fa-solid fa-palette text-lg"
+            aria-hidden="true"
+          ></i>
+        </button>
 
-      <ul
-        tabindex="0"
-        class="dropdown-content z-50 mt-3 w-56
+        <ul
+          tabindex="0"
+          class="dropdown-content z-50 mt-3 w-56
                rounded-xl border border-default
                bg-neutral-primary p-2 shadow-lg"
-      >
+        >
 
-        <!-- Header -->
-        <li class="menu-title px-3 py-2">
+          <!-- Header -->
+          <li class="menu-title px-3 py-2">
           <span class="text-muted">
             Apariencia
           </span>
-        </li>
+          </li>
 
-        <!-- Available palettes -->
-        @if ( enablePalette() ){
+          <!-- Available palettes -->
+
           @for (palette of paletteService.palettes; track palette.value) {
             <li>
               <button
@@ -135,25 +136,25 @@
               </button>
             </li>
           }
-        }
-        <!-- Reset palette -->
-        <li class="mt-2 border-t border-default pt-2">
-          <button
-            type="button"
-            class="flex w-full items-center gap-3 rounded-lg
+
+          <!-- Reset palette -->
+          <li class="mt-2 border-t border-default pt-2">
+            <button
+              type="button"
+              class="flex w-full items-center gap-3 rounded-lg
            px-3 py-2.5 text-muted
            transition-colors hover:bg-neutral-secondary
            hover:text-heading"
-            (click)="paletteService.resetPalette()"
-          >
-            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+              (click)="paletteService.resetPalette()"
+            >
+              <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
 
-            <span>{{ 'reset.palette.default' | translate }}</span>
-          </button>
-        </li>
-      </ul>
-    </div>
-
+              <span>{{ 'reset.palette.default' | translate }}</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    }
     <!-- Theme selector -->
     <button
       type="button"

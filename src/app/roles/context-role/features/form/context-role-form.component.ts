@@ -365,8 +365,9 @@ export default class ContextRoleFormComponent implements OnInit {
   protected readonly contextTypeOptions: ContextOption[] = CONTEXT_TYPE_OPTIONS;
 
   /** Indica si está habilitado el modo de depuración. */
-  protected readonly debugOn: boolean = environment?.debug ?? true;
-
+  protected readonly debugOn = signal(
+    String(environment?.debug).toLowerCase() === 'true'
+  );
 
   // ============================================================
   // CONSTRUCTOR

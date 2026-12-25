@@ -1,6 +1,6 @@
 export const environment = {
-  production: import.meta.env['NG_APP_ENV'] ?? 'pro', // Enciende optimizaciones estrictas de producción en Angular
-  debug:  import.meta.env['NG_APP_DEBUG']  ?? true, // Desactiva la depuración en producción
+  production: import.meta.env['NG_APP_ENV'] ?? 'production', // Enciende optimizaciones estrictas de producción en Angular
+  debug:  import.meta.env['NG_APP_DEBUG']  ?? false, // Desactiva la depuración en producción
 
   apiUrl: import.meta.env['NG_APP_API_URL'] ?? 'https://e-commerce-ia.onrender.com/api/v1',
 
@@ -14,7 +14,7 @@ export const environment = {
   },
 
   palette: {
-    enable: import.meta.env['NG_APP_ENABLE_PALETTE'] === true,
+    enable: import.meta.env['NG_APP_ENABLE_PALETTE'] ?? true,
     default: 'indigo',
     appPalette: import.meta.env['NG_APP_PALETTE'] ?? 'indigo'
   }

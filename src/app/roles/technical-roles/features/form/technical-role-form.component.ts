@@ -74,7 +74,9 @@ export default class TechnicalRoleFormComponent implements OnInit {
   // ---------------------------------------------------------
   // Configuration
   // ---------------------------------------------------------
-  protected readonly debugOn: boolean = environment?.debug ?? true;
+  protected readonly debugOn = signal(
+    String(environment?.debug).toLowerCase() === 'true'
+  );
 
   // ---------------------------------------------------------
   // Estado del componente

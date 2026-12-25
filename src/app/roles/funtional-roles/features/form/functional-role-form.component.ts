@@ -116,8 +116,9 @@ export default class FunctionalRoleFormComponent implements OnInit {
   protected readonly FORM_MODE = FORM_MODE;
 
   /** Indica si está habilitado el modo de depuración. */
-  protected readonly debugOn: boolean = environment?.debug ?? true;
-
+  protected readonly debugOn = signal(
+    String(environment?.debug).toLowerCase() === 'true'
+  );
 
   // ============================================================
   // ROUTE STATE

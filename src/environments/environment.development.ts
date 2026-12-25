@@ -1,5 +1,5 @@
 export const environment = {
-  production: import.meta.env['NG_APP_ENV'] ?? 'dev', // Enciende optimizaciones estrictas de producción en Angular
+  production: import.meta.env['NG_APP_ENV'] ?? 'development', // Enciende optimizaciones estrictas de producción en Angular
   debug:  import.meta.env['NG_APP_DEBUG']  ?? false, // Desactiva la depuración en producción
 
   apiUrl: import.meta.env['NG_APP_API_URL'] ?? 'http://localhost:8080/api/v1',
@@ -15,7 +15,7 @@ export const environment = {
   },
 
   palette: {
-    enable: import.meta.env['NG_APP_ENABLE_PALETTE'] === false,
+    enable: import.meta.env['NG_APP_ENABLE_PALETTE'] ?? false,
     default: 'indigo',
     appPalette: import.meta.env['NG_APP_PALETTE'] ?? 'indigo'
   }

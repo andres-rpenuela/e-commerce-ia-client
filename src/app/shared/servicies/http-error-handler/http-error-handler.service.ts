@@ -163,6 +163,8 @@ export class HttpErrorHandlerService {
         'No se ha podido establecer conexión con el servidor.'
       );
 
+      this._router.navigate(['/error']);
+
       return;
     }
 

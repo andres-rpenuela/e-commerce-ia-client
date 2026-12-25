@@ -43,6 +43,6 @@ export class AppHeaderComponent {
    * @since 1.0.0
    */
   readonly enablePalette: WritableSignal<boolean> = signal(
-    environment.palette.enable ?? false
+    String(environment?.palette?.enable).toLowerCase() === 'true'
   );
 }
